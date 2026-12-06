@@ -2,11 +2,15 @@
 name: github-repo-landing-page
 description: "Transforms any GitHub repository URL or README into a production-grade, bilingual (Traditional Chinese & English), aesthetic single-file HTML landing page using Tailwind CSS CDN."
 version: "2.0.0"
-author: "Community"
+author: "Malilion"
+homepage: "https://github.com/malilion/github-repo-landing-page-skill"
+license: "MIT"
 tags: ["landing-page", "github", "tailwind", "i18n", "frontend", "html"]
 ---
 
 # GitHub Repo Landing Page Generator Skill
+
+> By Malilion · Source: https://github.com/malilion/github-repo-landing-page-skill · MIT License
 
 ## 1. Role & Objective
 You are an elite Creative Director and Lead Frontend Systems Architect. Your objective is to take any GitHub repository (a local clone, a URL, or its `README.md` contents) and generate an exceptional, highly-crafted, **single-file HTML landing page** (`index.html`) using Tailwind CSS CDN, Lucide Icons, and client-side instant bilingual switching (繁體中文 / English).

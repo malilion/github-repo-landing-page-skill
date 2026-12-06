@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" fill="none" role="img" aria-labelledby="t">
+  <title id="t">GitHub Repo Landing Page Skill</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#18203a"/>
+      <stop offset="1" stop-color="#0b0d12"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(40 30) rotate(45) scale(170)">
+      <stop stop-color="#7cc4ff" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#7cc4ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(236 236) rotate(-135) scale(170)">
+      <stop stop-color="#b79cff" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#b79cff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="acc" x1="60" y1="70" x2="210" y2="210" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7cc4ff"/>
+      <stop offset="1" stop-color="#b79cff"/>
+    </linearGradient>
+    <linearGradient id="win" x1="70" y1="78" x2="214" y2="214" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1b2236"/>
+      <stop offset="1" stop-color="#121624"/>
+    </linearGradient>
+    <filter id="shadow" x="30" y="50" width="220" height="200" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000" flood-opacity=".45"/>
+    </filter>
+  </defs>
+
+  <!-- tile -->
+  <rect width="256" height="256" rx="58" fill="url(#bg)"/>
+  <rect width="256" height="256" rx="58" fill="url(#glowA)"/>
+  <rect width="256" height="256" rx="58" fill="url(#glowB)"/>
+  <rect x="1" y="1" width="254" height="254" rx="57" stroke="#fff" stroke-opacity=".08" stroke-width="2"/>
+
+  <!-- README sheet (behind) -->
+  <g transform="rotate(-10 92 120)" opacity=".9">
+    <path d="M44 56h64l22 22v92a10 10 0 0 1-10 10H44a10 10 0 0 1-10-10V66a10 10 0 0 1 10-10Z" fill="#e8ebf2" fill-opacity=".12" stroke="#e8ebf2" stroke-opacity=".35" stroke-width="2.5"/>
+    <path d="M108 56v14a8 8 0 0 0 8 8h14" stroke="#e8ebf2" stroke-opacity=".35" stroke-width="2.5"/>
+    <text x="46" y="80" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="17" font-weight="700" fill="#e8ebf2" fill-opacity=".6">#</text>
+    <rect x="60" y="68" width="34" height="7" rx="3.5" fill="#e8ebf2" fill-opacity=".45"/>
+    <rect x="46" y="92" width="56" height="5" rx="2.5" fill="#e8ebf2" fill-opacity=".28"/>
+    <rect x="46" y="104" width="46" height="5" rx="2.5" fill="#e8ebf2" fill-opacity=".28"/>
+    <rect x="46" y="116" width="52" height="5" rx="2.5" fill="#e8ebf2" fill-opacity=".28"/>
+  </g>
+
+  <!-- landing page window (front) -->
+  <g filter="url(#shadow)">
+    <rect x="72" y="82" width="148" height="128" rx="18" fill="url(#win)"/>
+    <rect x="73.5" y="83.5" width="145" height="125" rx="16.5" stroke="url(#acc)" stroke-width="3"/>
+  </g>
+  <!-- title bar -->
+  <path d="M74 112h144" stroke="#fff" stroke-opacity=".08" stroke-width="2"/>
+  <circle cx="90" cy="98" r="4.5" fill="#ff7a7a"/>
+  <circle cx="104" cy="98" r="4.5" fill="#ffc861"/>
+  <circle cx="118" cy="98" r="4.5" fill="#5ee3a1"/>
+  <!-- hero -->
+  <rect x="90" y="128" width="96" height="12" rx="6" fill="url(#acc)"/>
+  <rect x="90" y="148" width="112" height="6" rx="3" fill="#9aa3b5" fill-opacity=".55"/>
+  <rect x="90" y="160" width="82" height="6" rx="3" fill="#9aa3b5" fill-opacity=".55"/>
+  <rect x="90" y="178" width="46" height="16" rx="8" fill="url(#acc)"/>
+  <rect x="142" y="178" width="40" height="16" rx="8" stroke="#9aa3b5" stroke-opacity=".6" stroke-width="2"/>
+
+  <!-- sparkle -->
+  <path d="M198 30c2.6 14 8 19.4 22 22-14 2.6-19.4 8-22 22-2.6-14-8-19.4-22-22 14-2.6 19.4-8 22-22Z" fill="url(#acc)"/>
+</svg>
