@@ -116,6 +116,13 @@ Every page below was generated from a real GitHub repository. Browse them all in
       <b><a href="https://malilion.github.io/github-repo-landing-page-skill/demo/agenui/">AGenUI</a></b><br>
       <sub><a href="https://github.com/AGenUI/AGenUI">AGenUI/AGenUI</a> · Apache-2.0 · Grok CLI</sub>
     </td>
+    <td width="33%" valign="top">
+      <a href="https://malilion.github.io/github-repo-landing-page-skill/demo/blockui/"><img src="portal/blockui.webp" alt="Block UI landing page"></a><br>
+      <b><a href="https://malilion.github.io/github-repo-landing-page-skill/demo/blockui/">Block UI</a></b><br>
+      <sub><a href="https://github.com/malilion/BlockUI">malilion/BlockUI</a> · Apache-2.0 · Claude Code</sub>
+    </td>
+  </tr>
+  <tr>
     <td width="33%" valign="middle" align="center">
       <h3>➕ Your repo here</h3>
       <sub>Generated a page with this skill?<br><a href="#add-your-own-demo">Add it to the gallery</a></sub>
@@ -223,6 +230,7 @@ The [demo portal](https://malilion.github.io/github-repo-landing-page-skill/) is
 | `demo/magicui/index.html` | Demo page for magicuidesign/magicui |
 | `demo/magicui-v2/` | Comparison demo for magicuidesign/magicui (this skill + ai-design-skills), with self-hosted `assets/` and a `NOTES.md` of assumptions and conflict resolutions |
 | `demo/agenui/index.html` | Demo page for AGenUI/AGenUI |
+| `demo/blockui/` | Demo page for malilion/BlockUI, with self-hosted `assets/` and an interactive theme lab |
 
 </details>
 

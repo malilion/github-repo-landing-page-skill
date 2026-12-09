@@ -116,6 +116,13 @@
       <b><a href="https://malilion.github.io/github-repo-landing-page-skill/demo/agenui/">AGenUI</a></b><br>
       <sub><a href="https://github.com/AGenUI/AGenUI">AGenUI/AGenUI</a> · Apache-2.0 · Grok CLI</sub>
     </td>
+    <td width="33%" valign="top">
+      <a href="https://malilion.github.io/github-repo-landing-page-skill/demo/blockui/"><img src="portal/blockui.webp" alt="Block UI 登陸頁"></a><br>
+      <b><a href="https://malilion.github.io/github-repo-landing-page-skill/demo/blockui/">Block UI</a></b><br>
+      <sub><a href="https://github.com/malilion/BlockUI">malilion/BlockUI</a> · Apache-2.0 · Claude Code</sub>
+    </td>
+  </tr>
+  <tr>
     <td width="33%" valign="middle" align="center">
       <h3>➕ 下一個換你</h3>
       <sub>用這個 skill 做出頁面了嗎?<br><a href="#加入你的示範">加入作品牆</a></sub>
@@ -223,6 +230,7 @@ grok --prompt-file prompt.md --cwd <repo> --trust --permission-mode dontAsk \
 | `demo/magicui/index.html` | magicuidesign/magicui 的示範頁 |
 | `demo/magicui-v2/` | magicuidesign/magicui 的對照示範(本 skill + ai-design-skills),含自架 `assets/` 與記錄假設與衝突取捨的 `NOTES.md` |
 | `demo/agenui/index.html` | AGenUI/AGenUI 的示範頁 |
+| `demo/blockui/` | malilion/BlockUI 的示範頁,含自架 `assets/` 與可互動的主題實驗室 |
 
 </details>
 
