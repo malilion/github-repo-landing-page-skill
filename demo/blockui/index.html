@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<!--
+  Block UI landing page, generated with github-repo-landing-page-skill (https://github.com/malilion/github-repo-landing-page-skill).
+  Assumptions:
+  - Audience: React + TypeScript developers who want game-style UI (inventory, crafting, HUD), plus people building game tools and fan sites.
+  - One primary action: install @malilion/block-ui-react (jumps to the install section). Secondary: open the live playground.
+  - Traffic source: the GitHub README and npm page. Default language follows the browser (zh → 繁體中文), saved in localStorage "blockui-landing-lang".
+  - Design direction "Consumer / Creative / Gaming", tuned to Block UI's own five design principles: square blocks, 3 px pixel bevels,
+    hard offset shadows, steps() motion of 80–160 ms. So the sticky header is a solid bevelled bar, not glassmorphism.
+  - Every fact comes from the BlockUI repo at v0.6.1 (README.md, CHANGELOG.md, LICENSE, NOTICE, package.json, packages/themes/themes.css,
+    packages/tokens/tokens.css). The pixel icons in the theme lab are the real artwork of @malilion/block-ui-icons 0.6.1, drawn from its
+    published pixel definitions. Screenshots are docs/images/*.png from the repo, converted to WebP. All artwork © Block UI, Apache-2.0.
+-->
+<html lang="en" class="scroll-smooth" data-lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Block UI — Block, pixel and crafting game-style React components</title>
+  <meta name="description" content="Block UI is a React and TypeScript component library in the language of block-building survival games: 50+ components, inventories, crafting tables, game HUDs, five themes and 50+ original pixel icons. Apache-2.0.">
+  <meta name="description:zh-TW" content="Block UI 是方塊、像素與合成遊戲風格的 React／TypeScript 元件庫：50+ 元件、背包格、合成台、遊戲 HUD、五套主題與 50+ 原創像素圖示，Apache-2.0 授權。">
+  <meta name="portal-name" content="Block UI">
+  <meta name="portal-order" content="5">
+  <meta name="upstream-repo" content="https://github.com/malilion/BlockUI">
+  <meta name="upstream-license" content="Apache-2.0">
+  <meta name="theme-color" content="#1b1e22">
+  <meta property="og:title" content="Block UI — Block, pixel and crafting game-style React components">
+  <meta property="og:description" content="Inventories, crafting tables, hearts and hotbars as real, accessible React components. 5 themes, 50+ pixel icons, Apache-2.0.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://malilion.github.io/github-repo-landing-page-skill/demo/blockui/">
+  <meta property="og:image" content="https://malilion.github.io/github-repo-landing-page-skill/demo/blockui/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Block UI playground dashboard: player card, world card and a row of material buttons.">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_TW">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Block UI — Block, pixel and crafting game-style React components">
+  <meta name="twitter:description" content="Inventories, crafting tables, hearts and hotbars as real, accessible React components. 5 themes, 50+ pixel icons, Apache-2.0.">
+  <meta name="twitter:image" content="https://malilion.github.io/github-repo-landing-page-skill/demo/blockui/assets/og.jpg">
+  <link rel="icon" href="./assets/logo.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind Play CDN is pinned for this prototype. It logs its own production warning and sends no CORS headers, so it has no SRI. -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" integrity="sha384-hJnF5AwidE18GSWTAGHv3ByzzvfNZ1Tcx5y1UUV3WkauuMCEzBJBMSwSt/PUPXnM" crossorigin="anonymous"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            pixel: ['Silkscreen', '"Noto Sans TC"', 'ui-monospace', 'monospace'],
+            sans: ['"IBM Plex Sans"', '"Noto Sans TC"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', '"Noto Sans TC"', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            ink: '#17191c',
+            bg: '#1b1e22',
+            surf: '#34373c',
+            surfalt: '#26292d',
+            slot: '#1e2024',
+            muted: '#c9cdd2',
+            grass: { DEFAULT: '#5d9b3d', light: '#7ebe55', dark: '#356b28', on: '#0f230a' },
+            dirt: '#79553a',
+            wood: '#8a5a2b',
+            diamond: { DEFAULT: '#52d9d0', light: '#a5f3ee', dark: '#1e9b93' },
+            gold: { DEFAULT: '#f2c94c', light: '#fce48c', dark: '#b88a1b' },
+            redstone: { DEFAULT: '#b52a24', light: '#e0473f' },
+          },
+        },
+      },
+    };
+  </script>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('blockui-landing-lang');
+        var lang = saved === 'en' || saved === 'zh' ? saved : ((navigator.language || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en');
+        document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+        document.documentElement.dataset.lang = lang;
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #17191c;
+      /* Procedural textures copied verbatim from @malilion/block-ui-tokens tokens.css */
+      --block-texture-stone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%236E6E6E' d='M0 0h2v1h-2zM5 0h1v1h-1zM7 0h1v1h-1zM10 0h2v1h-2zM14 0h2v1h-2zM0 1h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM6 1h4v1h-4zM12 1h1v1h-1zM5 2h3v1h-3zM9 2h2v1h-2zM12 2h1v1h-1zM2 3h4v1h-4zM7 3h2v1h-2zM10 3h2v1h-2zM2 4h1v1h-1zM13 4h1v1h-1zM15 4h1v1h-1zM10 5h4v1h-4zM1 6h1v1h-1zM6 6h1v1h-1zM12 6h1v1h-1zM0 7h3v1h-3zM12 7h1v1h-1zM0 8h1v1h-1zM4 8h2v1h-2zM8 8h5v1h-5zM15 8h1v1h-1zM0 9h2v1h-2zM4 9h2v1h-2zM11 9h1v1h-1zM13 9h1v1h-1zM0 10h2v1h-2zM6 10h1v1h-1zM8 10h2v1h-2zM12 10h1v1h-1zM0 11h1v1h-1zM2 11h1v1h-1zM13 11h1v1h-1zM15 11h1v1h-1zM2 12h3v1h-3zM8 12h3v1h-3zM0 13h1v1h-1zM2 13h1v1h-1zM4 13h1v1h-1zM11 13h1v1h-1zM14 13h1v1h-1zM5 14h3v1h-3zM9 14h1v1h-1zM14 14h1v1h-1zM3 15h1v1h-1zM7 15h2v1h-2zM10 15h2v1h-2zM13 15h1v1h-1zM15 15h1v1h-1z'/%3E%3Cpath fill='%23858585' d='M2 0h1v1h-1zM3 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM15 2h1v1h-1zM13 3h1v1h-1zM1 4h1v1h-1zM6 4h1v1h-1zM9 4h2v1h-2zM3 5h1v1h-1zM14 5h1v1h-1zM5 6h1v1h-1zM7 6h1v1h-1zM13 6h1v1h-1zM7 7h1v1h-1zM10 7h1v1h-1zM14 8h1v1h-1zM7 10h1v1h-1zM13 10h1v1h-1zM5 11h1v1h-1zM10 11h1v1h-1zM7 12h1v1h-1zM12 12h1v1h-1zM15 12h1v1h-1zM1 13h1v1h-1zM4 14h1v1h-1zM0 15h1v1h-1zM5 15h1v1h-1z'/%3E%3Cpath fill='%237A7A7A' d='M3 0h2v1h-2zM6 0h1v1h-1zM8 0h2v1h-2zM13 0h1v1h-1zM1 1h1v1h-1zM10 1h1v1h-1zM14 1h2v1h-2zM0 2h1v1h-1zM2 2h1v1h-1zM8 2h1v1h-1zM13 2h2v1h-2zM0 3h2v1h-2zM9 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM0 4h1v1h-1zM3 4h2v1h-2zM8 4h1v1h-1zM11 4h1v1h-1zM14 4h1v1h-1zM0 5h2v1h-2zM4 5h1v1h-1zM6 5h4v1h-4zM0 6h1v1h-1zM2 6h3v1h-3zM8 6h1v1h-1zM10 6h1v1h-1zM14 6h2v1h-2zM5 7h2v1h-2zM8 7h2v1h-2zM11 7h1v1h-1zM13 7h1v1h-1zM1 8h3v1h-3zM6 8h2v1h-2zM2 9h2v1h-2zM7 9h1v1h-1zM9 9h1v1h-1zM12 9h1v1h-1zM14 9h1v1h-1zM5 10h1v1h-1zM10 10h1v1h-1zM14 10h2v1h-2zM1 11h1v1h-1zM4 11h1v1h-1zM7 11h3v1h-3zM11 11h2v1h-2zM14 11h1v1h-1zM0 12h1v1h-1zM5 12h2v1h-2zM11 12h1v1h-1zM3 13h1v1h-1zM5 13h1v1h-1zM7 13h4v1h-4zM13 13h1v1h-1zM15 13h1v1h-1zM0 14h3v1h-3zM8 14h1v1h-1zM12 14h1v1h-1zM15 14h1v1h-1zM1 15h1v1h-1zM14 15h1v1h-1z'/%3E%3Cpath fill='%23626262' d='M12 0h1v1h-1zM5 1h1v1h-1zM11 1h1v1h-1zM13 1h1v1h-1zM4 2h1v1h-1zM11 2h1v1h-1zM6 3h1v1h-1zM15 3h1v1h-1zM5 4h1v1h-1zM7 4h1v1h-1zM12 4h1v1h-1zM2 5h1v1h-1zM5 5h1v1h-1zM15 5h1v1h-1zM9 6h1v1h-1zM11 6h1v1h-1zM3 7h2v1h-2zM14 7h2v1h-2zM13 8h1v1h-1zM6 9h1v1h-1zM8 9h1v1h-1zM10 9h1v1h-1zM15 9h1v1h-1zM2 10h3v1h-3zM11 10h1v1h-1zM3 11h1v1h-1zM6 11h1v1h-1zM1 12h1v1h-1zM13 12h2v1h-2zM6 13h1v1h-1zM12 13h1v1h-1zM3 14h1v1h-1zM10 14h2v1h-2zM13 14h1v1h-1zM2 15h1v1h-1zM4 15h1v1h-1zM6 15h1v1h-1zM9 15h1v1h-1zM12 15h1v1h-1z'/%3E%3C/svg%3E");
+      --block-texture-deepslate: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23333336' d='M0 0h4v1h-4zM5 0h1v1h-1zM7 0h4v1h-4zM12 0h1v1h-1zM4 1h1v1h-1zM6 1h3v1h-3zM13 1h1v1h-1zM6 2h2v1h-2zM12 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM8 4h2v1h-2zM15 4h1v1h-1zM2 5h2v1h-2zM5 5h1v1h-1zM13 5h2v1h-2zM0 6h2v1h-2zM4 6h4v1h-4zM9 6h2v1h-2zM15 6h1v1h-1zM5 7h1v1h-1zM8 7h3v1h-3zM15 7h1v1h-1zM12 8h1v1h-1zM3 9h1v1h-1zM10 9h1v1h-1zM12 9h2v1h-2zM0 10h1v1h-1zM2 10h1v1h-1zM6 10h1v1h-1zM10 10h1v1h-1zM14 10h2v1h-2zM7 11h1v1h-1zM3 12h1v1h-1zM5 12h1v1h-1zM13 12h1v1h-1zM15 12h1v1h-1zM2 13h1v1h-1zM0 14h1v1h-1zM6 14h2v1h-2zM14 14h1v1h-1zM4 15h2v1h-2zM8 15h2v1h-2zM11 15h1v1h-1zM14 15h1v1h-1z'/%3E%3Cpath fill='%23252527' d='M4 0h1v1h-1zM11 0h1v1h-1zM13 0h2v1h-2zM9 1h3v1h-3zM0 2h1v1h-1zM4 2h1v1h-1zM8 2h1v1h-1zM10 2h2v1h-2zM15 2h1v1h-1zM1 4h1v1h-1zM5 4h1v1h-1zM14 4h1v1h-1zM7 5h1v1h-1zM12 5h1v1h-1zM2 6h1v1h-1zM12 6h1v1h-1zM4 7h1v1h-1zM12 7h1v1h-1zM2 8h1v1h-1zM7 8h1v1h-1zM4 9h2v1h-2zM3 10h1v1h-1zM12 10h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM8 11h3v1h-3zM13 11h1v1h-1zM2 12h1v1h-1zM4 12h1v1h-1zM6 12h2v1h-2zM9 12h1v1h-1zM11 14h1v1h-1zM3 15h1v1h-1z'/%3E%3Cpath fill='%232C2C2E' d='M6 0h1v1h-1zM15 0h1v1h-1zM0 1h4v1h-4zM5 1h1v1h-1zM12 1h1v1h-1zM14 1h2v1h-2zM2 2h2v1h-2zM5 2h1v1h-1zM9 2h1v1h-1zM12 2h3v1h-3zM2 3h1v1h-1zM7 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM6 4h2v1h-2zM10 4h3v1h-3zM0 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM8 5h4v1h-4zM15 5h1v1h-1zM8 6h1v1h-1zM13 6h2v1h-2zM1 7h1v1h-1zM3 7h1v1h-1zM6 7h2v1h-2zM11 7h1v1h-1zM13 7h2v1h-2zM0 9h2v1h-2zM8 9h2v1h-2zM11 9h1v1h-1zM14 9h2v1h-2zM1 10h1v1h-1zM4 10h2v1h-2zM7 10h1v1h-1zM9 10h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM0 11h3v1h-3zM4 11h1v1h-1zM6 11h1v1h-1zM11 11h2v1h-2zM14 11h2v1h-2zM0 12h2v1h-2zM8 12h1v1h-1zM10 12h3v1h-3zM14 12h1v1h-1zM7 13h1v1h-1zM1 14h4v1h-4zM8 14h1v1h-1zM10 14h1v1h-1zM12 14h2v1h-2zM15 14h1v1h-1zM0 15h3v1h-3zM7 15h1v1h-1zM10 15h1v1h-1zM13 15h1v1h-1zM15 15h1v1h-1z'/%3E%3Cpath fill='%233A3A3D' d='M1 2h1v1h-1zM13 4h1v1h-1zM1 5h1v1h-1zM3 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM2 7h1v1h-1zM2 9h1v1h-1zM6 9h2v1h-2zM8 10h1v1h-1zM12 13h1v1h-1zM5 14h1v1h-1zM9 14h1v1h-1zM6 15h1v1h-1zM12 15h1v1h-1z'/%3E%3Cpath fill='%23212123' d='M0 3h2v1h-2zM3 3h4v1h-4zM8 3h4v1h-4zM13 3h3v1h-3zM0 8h2v1h-2zM3 8h4v1h-4zM8 8h4v1h-4zM13 8h3v1h-3zM0 13h2v1h-2zM3 13h4v1h-4zM8 13h4v1h-4zM13 13h3v1h-3z'/%3E%3C/svg%3E");
+      --block-texture-netherrack: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%236A2626' d='M0 0h3v1h-3zM6 0h2v1h-2zM9 0h3v1h-3zM14 0h1v1h-1zM1 1h1v1h-1zM4 1h2v1h-2zM8 1h3v1h-3zM12 1h2v1h-2zM15 1h1v1h-1zM0 2h4v1h-4zM9 2h1v1h-1zM13 2h1v1h-1zM1 3h4v1h-4zM6 3h3v1h-3zM12 3h2v1h-2zM0 4h2v1h-2zM4 4h1v1h-1zM6 4h4v1h-4zM11 4h5v1h-5zM5 5h2v1h-2zM8 5h1v1h-1zM10 5h3v1h-3zM14 5h2v1h-2zM0 6h2v1h-2zM3 6h2v1h-2zM6 6h2v1h-2zM9 6h2v1h-2zM12 6h4v1h-4zM1 7h2v1h-2zM6 7h1v1h-1zM9 7h3v1h-3zM13 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM7 8h4v1h-4zM12 8h1v1h-1zM14 8h1v1h-1zM2 9h1v1h-1zM4 9h1v1h-1zM6 9h1v1h-1zM8 9h3v1h-3zM14 9h2v1h-2zM3 10h4v1h-4zM8 10h1v1h-1zM10 10h4v1h-4zM0 11h1v1h-1zM5 11h4v1h-4zM10 11h2v1h-2zM13 11h1v1h-1zM0 12h1v1h-1zM2 12h2v1h-2zM5 12h2v1h-2zM8 12h3v1h-3zM12 12h2v1h-2zM0 13h2v1h-2zM5 13h2v1h-2zM10 13h3v1h-3zM0 14h1v1h-1zM2 14h2v1h-2zM7 14h1v1h-1zM9 14h1v1h-1zM11 14h1v1h-1zM0 15h4v1h-4zM5 15h1v1h-1zM11 15h1v1h-1zM14 15h2v1h-2z'/%3E%3Cpath fill='%23582020' d='M3 0h1v1h-1zM5 0h1v1h-1zM15 0h1v1h-1zM7 1h1v1h-1zM8 2h1v1h-1zM11 2h1v1h-1zM15 2h1v1h-1zM5 3h1v1h-1zM9 3h1v1h-1zM11 3h1v1h-1zM14 3h1v1h-1zM1 5h1v1h-1zM7 5h1v1h-1zM0 7h1v1h-1zM6 8h1v1h-1zM11 8h1v1h-1zM13 8h1v1h-1zM15 8h1v1h-1zM0 9h1v1h-1zM3 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM11 9h1v1h-1zM15 10h1v1h-1zM2 11h1v1h-1zM9 11h1v1h-1zM14 11h1v1h-1zM15 12h1v1h-1zM2 13h1v1h-1zM4 13h1v1h-1zM9 13h1v1h-1zM5 14h1v1h-1zM8 14h1v1h-1zM14 14h2v1h-2zM7 15h4v1h-4z'/%3E%3Cpath fill='%237E2F2F' d='M4 0h1v1h-1zM8 0h1v1h-1zM13 0h1v1h-1zM2 1h1v1h-1zM6 1h1v1h-1zM11 1h1v1h-1zM14 1h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM10 2h1v1h-1zM12 2h1v1h-1zM14 2h1v1h-1zM0 3h1v1h-1zM15 3h1v1h-1zM2 4h1v1h-1zM5 4h1v1h-1zM10 4h1v1h-1zM0 5h1v1h-1zM3 5h2v1h-2zM9 5h1v1h-1zM2 6h1v1h-1zM5 6h1v1h-1zM11 6h1v1h-1zM3 7h3v1h-3zM7 7h2v1h-2zM14 7h1v1h-1zM2 8h3v1h-3zM0 10h3v1h-3zM7 10h1v1h-1zM9 10h1v1h-1zM1 11h1v1h-1zM3 11h1v1h-1zM12 11h1v1h-1zM15 11h1v1h-1zM1 12h1v1h-1zM4 12h1v1h-1zM7 12h1v1h-1zM11 12h1v1h-1zM14 12h1v1h-1zM3 13h1v1h-1zM7 13h2v1h-2zM13 13h3v1h-3zM1 14h1v1h-1zM4 14h1v1h-1zM10 14h1v1h-1zM12 14h2v1h-2zM4 15h1v1h-1zM6 15h1v1h-1zM12 15h1v1h-1z'/%3E%3Cpath fill='%238F3A35' d='M12 0h1v1h-1zM0 1h1v1h-1zM3 1h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM10 3h1v1h-1zM3 4h1v1h-1zM2 5h1v1h-1zM13 5h1v1h-1zM8 6h1v1h-1zM12 7h1v1h-1zM1 8h1v1h-1zM5 8h1v1h-1zM1 9h1v1h-1zM12 9h2v1h-2zM14 10h1v1h-1zM4 11h1v1h-1zM6 14h1v1h-1zM13 15h1v1h-1z'/%3E%3C/svg%3E");
+      --block-texture-end-stone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%232A2036' d='M0 0h1v1h-1zM4 0h1v1h-1zM6 0h3v1h-3zM10 0h3v1h-3zM14 0h2v1h-2zM3 1h1v1h-1zM6 1h1v1h-1zM10 1h1v1h-1zM12 1h1v1h-1zM15 1h1v1h-1zM0 2h2v1h-2zM3 2h1v1h-1zM5 2h1v1h-1zM11 2h1v1h-1zM15 2h1v1h-1zM0 3h1v1h-1zM4 3h1v1h-1zM9 3h1v1h-1zM13 3h1v1h-1zM15 3h1v1h-1zM0 4h1v1h-1zM2 4h2v1h-2zM5 4h1v1h-1zM7 4h1v1h-1zM11 4h1v1h-1zM14 4h1v1h-1zM2 5h3v1h-3zM8 5h1v1h-1zM10 5h2v1h-2zM13 5h1v1h-1zM3 6h2v1h-2zM8 6h1v1h-1zM10 6h2v1h-2zM13 6h1v1h-1zM15 6h1v1h-1zM0 7h1v1h-1zM3 7h1v1h-1zM9 7h2v1h-2zM1 8h1v1h-1zM3 8h1v1h-1zM9 8h2v1h-2zM13 8h1v1h-1zM0 9h2v1h-2zM3 9h1v1h-1zM6 9h1v1h-1zM11 9h5v1h-5zM2 10h1v1h-1zM4 10h1v1h-1zM7 10h1v1h-1zM10 10h5v1h-5zM4 11h1v1h-1zM8 11h1v1h-1zM11 11h1v1h-1zM13 11h1v1h-1zM1 12h2v1h-2zM4 12h1v1h-1zM13 12h3v1h-3zM7 13h2v1h-2zM13 13h1v1h-1zM15 13h1v1h-1zM0 14h1v1h-1zM2 14h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM10 14h2v1h-2zM0 15h1v1h-1zM2 15h1v1h-1zM4 15h4v1h-4zM9 15h1v1h-1zM11 15h1v1h-1zM13 15h2v1h-2z'/%3E%3Cpath fill='%23241B2F' d='M1 0h1v1h-1zM3 0h1v1h-1zM5 0h1v1h-1zM9 0h1v1h-1zM13 0h1v1h-1zM1 1h1v1h-1zM5 1h1v1h-1zM7 1h1v1h-1zM14 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM9 2h2v1h-2zM13 2h1v1h-1zM5 3h2v1h-2zM8 3h1v1h-1zM10 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM10 4h1v1h-1zM13 4h1v1h-1zM0 5h1v1h-1zM5 5h1v1h-1zM7 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM0 6h3v1h-3zM5 6h1v1h-1zM7 6h1v1h-1zM2 7h1v1h-1zM6 7h2v1h-2zM14 7h2v1h-2zM0 8h1v1h-1zM2 8h1v1h-1zM5 8h1v1h-1zM11 8h2v1h-2zM15 8h1v1h-1zM2 9h1v1h-1zM7 9h1v1h-1zM9 9h1v1h-1zM0 10h1v1h-1zM3 10h1v1h-1zM8 10h1v1h-1zM0 11h1v1h-1zM2 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM15 11h1v1h-1zM5 12h1v1h-1zM7 12h2v1h-2zM12 12h1v1h-1zM3 13h3v1h-3zM10 13h2v1h-2zM5 14h1v1h-1zM9 14h1v1h-1zM14 14h1v1h-1zM10 15h1v1h-1zM15 15h1v1h-1z'/%3E%3Cpath fill='%2330253E' d='M2 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM9 1h1v1h-1zM13 1h1v1h-1zM7 2h2v1h-2zM12 2h1v1h-1zM14 2h1v1h-1zM1 3h1v1h-1zM3 3h1v1h-1zM7 3h1v1h-1zM11 3h1v1h-1zM1 4h1v1h-1zM8 4h2v1h-2zM15 4h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM6 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM1 7h1v1h-1zM4 7h2v1h-2zM8 7h1v1h-1zM12 7h2v1h-2zM8 8h1v1h-1zM14 8h1v1h-1zM5 9h1v1h-1zM1 10h1v1h-1zM5 10h2v1h-2zM9 10h1v1h-1zM15 10h1v1h-1zM1 11h1v1h-1zM3 11h1v1h-1zM6 11h1v1h-1zM9 11h2v1h-2zM12 11h1v1h-1zM14 11h1v1h-1zM0 12h1v1h-1zM3 12h1v1h-1zM6 12h1v1h-1zM9 12h3v1h-3zM1 13h2v1h-2zM9 13h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM1 14h1v1h-1zM3 14h1v1h-1zM7 14h2v1h-2zM12 14h2v1h-2zM15 14h1v1h-1zM1 15h1v1h-1zM3 15h1v1h-1zM8 15h1v1h-1zM12 15h1v1h-1z'/%3E%3Cpath fill='%233A2D4B' d='M8 1h1v1h-1zM11 1h1v1h-1zM2 3h1v1h-1zM12 4h1v1h-1zM1 5h1v1h-1zM15 5h1v1h-1zM9 6h1v1h-1zM11 7h1v1h-1zM4 8h1v1h-1zM6 8h2v1h-2zM4 9h1v1h-1zM8 9h1v1h-1zM10 9h1v1h-1zM0 13h1v1h-1zM6 13h1v1h-1z'/%3E%3C/svg%3E");
+      --block-texture-dirt: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%2379553A' d='M0 0h2v1h-2zM3 0h3v1h-3zM9 0h1v1h-1zM11 0h2v1h-2zM1 1h2v1h-2zM5 1h1v1h-1zM7 1h2v1h-2zM10 1h1v1h-1zM12 1h1v1h-1zM5 2h2v1h-2zM12 2h1v1h-1zM14 2h2v1h-2zM1 3h1v1h-1zM5 3h1v1h-1zM9 3h5v1h-5zM15 3h1v1h-1zM3 4h2v1h-2zM7 4h2v1h-2zM13 4h2v1h-2zM1 5h4v1h-4zM7 5h1v1h-1zM10 5h1v1h-1zM1 6h2v1h-2zM10 6h1v1h-1zM12 6h1v1h-1zM15 6h1v1h-1zM0 7h1v1h-1zM2 7h5v1h-5zM9 7h1v1h-1zM12 7h2v1h-2zM15 7h1v1h-1zM3 8h3v1h-3zM7 8h1v1h-1zM10 8h1v1h-1zM13 8h1v1h-1zM0 9h2v1h-2zM5 9h3v1h-3zM9 9h1v1h-1zM13 9h1v1h-1zM2 10h1v1h-1zM4 10h1v1h-1zM7 10h1v1h-1zM12 10h3v1h-3zM2 11h2v1h-2zM5 11h3v1h-3zM9 11h1v1h-1zM11 11h1v1h-1zM13 11h3v1h-3zM2 12h5v1h-5zM8 12h1v1h-1zM10 12h1v1h-1zM13 12h1v1h-1zM15 12h1v1h-1zM1 13h1v1h-1zM3 13h1v1h-1zM5 13h3v1h-3zM9 13h1v1h-1zM13 13h1v1h-1zM15 13h1v1h-1zM0 14h6v1h-6zM9 14h1v1h-1zM12 14h1v1h-1zM1 15h2v1h-2zM6 15h1v1h-1zM10 15h2v1h-2z'/%3E%3Cpath fill='%236B4A32' d='M2 0h1v1h-1zM6 0h1v1h-1zM10 0h1v1h-1zM15 0h1v1h-1zM3 1h1v1h-1zM11 1h1v1h-1zM13 1h1v1h-1zM2 2h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM11 2h1v1h-1zM2 3h1v1h-1zM6 3h2v1h-2zM14 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM6 4h1v1h-1zM12 4h1v1h-1zM15 4h1v1h-1zM0 5h1v1h-1zM5 5h1v1h-1zM8 5h2v1h-2zM12 5h2v1h-2zM4 6h6v1h-6zM14 6h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM14 7h1v1h-1zM0 8h3v1h-3zM6 8h1v1h-1zM8 8h2v1h-2zM15 8h1v1h-1zM2 9h3v1h-3zM10 9h1v1h-1zM14 9h1v1h-1zM0 10h1v1h-1zM3 10h1v1h-1zM8 10h3v1h-3zM0 11h1v1h-1zM8 11h1v1h-1zM1 12h1v1h-1zM9 12h1v1h-1zM12 12h1v1h-1zM0 13h1v1h-1zM10 13h2v1h-2zM6 14h1v1h-1zM13 14h1v1h-1zM4 15h2v1h-2zM7 15h3v1h-3zM12 15h3v1h-3z'/%3E%3Cpath fill='%235A3E2A' d='M7 0h1v1h-1zM13 0h1v1h-1zM4 1h1v1h-1zM14 1h1v1h-1zM1 2h1v1h-1zM9 2h1v1h-1zM1 4h1v1h-1zM6 5h1v1h-1zM11 5h1v1h-1zM14 5h1v1h-1zM13 6h1v1h-1zM1 7h1v1h-1zM11 7h1v1h-1zM12 8h1v1h-1zM1 10h1v1h-1zM1 11h1v1h-1zM12 11h1v1h-1zM4 13h1v1h-1zM8 13h1v1h-1zM12 13h1v1h-1zM8 14h1v1h-1zM11 14h1v1h-1z'/%3E%3Cpath fill='%238A6343' d='M8 0h1v1h-1zM14 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM9 1h1v1h-1zM15 1h1v1h-1zM0 2h1v1h-1zM3 2h1v1h-1zM8 2h1v1h-1zM10 2h1v1h-1zM13 2h1v1h-1zM0 3h1v1h-1zM3 3h2v1h-2zM8 3h1v1h-1zM5 4h1v1h-1zM9 4h3v1h-3zM15 5h1v1h-1zM0 6h1v1h-1zM3 6h1v1h-1zM11 6h1v1h-1zM7 7h1v1h-1zM11 8h1v1h-1zM14 8h1v1h-1zM8 9h1v1h-1zM11 9h2v1h-2zM15 9h1v1h-1zM5 10h2v1h-2zM11 10h1v1h-1zM15 10h1v1h-1zM4 11h1v1h-1zM10 11h1v1h-1zM0 12h1v1h-1zM7 12h1v1h-1zM11 12h1v1h-1zM14 12h1v1h-1zM2 13h1v1h-1zM14 13h1v1h-1zM7 14h1v1h-1zM10 14h1v1h-1zM14 14h2v1h-2zM0 15h1v1h-1zM3 15h1v1h-1zM15 15h1v1h-1z'/%3E%3C/svg%3E");
+      --snap: 80ms;
+      --step: 120ms;
+      --pixel: 160ms;
+    }
+    html { background: #1b1e22; }
+    body {
+      overflow-x: clip;
+      background:
+        linear-gradient(rgba(21, 23, 27, 0.9), rgba(21, 23, 27, 0.94)),
+        var(--block-texture-deepslate) 0 0 / 96px 96px;
+      image-rendering: auto;
+    }
+    ::selection { background: #5d9b3d; color: #0f230a; }
+    [data-lang="zh"] .font-pixel { letter-spacing: 0.02em; }
+    .pixelated { image-rendering: pixelated; }
+
+    /* ── Block primitives (mirrors BlockButton.module.css / base.css) ── */
+    .bevel {
+      border: 3px solid var(--ink);
+      box-shadow: inset 3px 3px 0 rgba(255,255,255,0.09), inset -3px -3px 0 rgba(0,0,0,0.32), 4px 4px 0 rgba(0,0,0,0.45);
+    }
+    .bevel-flat {
+      border: 3px solid var(--ink);
+      box-shadow: inset 3px 3px 0 rgba(255,255,255,0.09), inset -3px -3px 0 rgba(0,0,0,0.32);
+    }
+    .well {
+      border: 3px solid var(--ink);
+      box-shadow: inset 3px 3px 0 rgba(0,0,0,0.45), inset -2px -2px 0 rgba(255,255,255,0.06);
+    }
+    .btn {
+      --mat: #737373; --mat-l: #959595; --mat-d: #414141; --mat-on: #ffffff;
+      position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      min-height: 44px; padding: 0 1rem;
+      font-family: Silkscreen, "Noto Sans TC", ui-monospace, monospace; font-weight: 700; font-size: 0.875rem;
+      letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; line-height: 1;
+      color: var(--mat-on); background: var(--mat);
+      border: 3px solid var(--ink); border-radius: 0;
+      box-shadow: inset 0 3px 0 var(--mat-l), inset 3px 0 0 var(--mat-l), inset 0 -4px 0 var(--mat-d), inset -3px 0 0 var(--mat-d);
+      cursor: pointer; user-select: none;
+      transition: transform var(--snap) steps(2, end), filter var(--snap) steps(2, end);
+    }
+    [data-lang="zh"] .btn { font-family: "Noto Sans TC", Silkscreen, sans-serif; font-weight: 900; letter-spacing: 0.12em; }
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+    .btn:active { transform: translateY(2px); filter: brightness(0.95); box-shadow: inset 0 4px 0 var(--mat-d), inset 3px 0 0 var(--mat-d), inset 0 -2px 0 var(--mat-l); }
+    .btn:focus-visible, .focus-ring:focus-visible, summary:focus-visible { outline: 3px solid #f2c94c; outline-offset: 2px; }
+    .btn-sm { min-height: 36px; padding: 0 0.75rem; font-size: 0.75rem; }
+    .btn-lg { min-height: 52px; padding: 0 1.5rem; font-size: 1rem; }
+    .m-grass    { --mat:#5d9b3d; --mat-l:#7ebe55; --mat-d:#356b28; --mat-on:#0f230a; }
+    .m-stone    { --mat:#737373; --mat-l:#959595; --mat-d:#414141; --mat-on:#ffffff; }
+    .m-dirt     { --mat:#79553a; --mat-l:#98704f; --mat-d:#553a27; --mat-on:#ffffff; }
+    .m-wood     { --mat:#8a5a2b; --mat-l:#aa7843; --mat-d:#5e3c1c; --mat-on:#ffffff; }
+    .m-diamond  { --mat:#52d9d0; --mat-l:#a5f3ee; --mat-d:#1e9b93; --mat-on:#0b1f1e; }
+    .m-emerald  { --mat:#35b84b; --mat-l:#71dd80; --mat-d:#1e7a2f; --mat-on:#0b1f0e; }
+    .m-gold     { --mat:#f2c94c; --mat-l:#fce48c; --mat-d:#b88a1b; --mat-on:#2a1a05; }
+    .m-redstone { --mat:#b52a24; --mat-l:#e0473f; --mat-d:#7a1814; --mat-on:#ffffff; }
+    .m-obsidian { --mat:#251b31; --mat-l:#3e2d54; --mat-d:#140e1c; --mat-on:#ffffff; }
+    .m-theme    { --mat:var(--block-primary); --mat-l:var(--block-primary-light); --mat-d:var(--block-primary-dark); --mat-on:var(--block-on-primary); }
+
+    .tab[aria-selected="true"] { background: #5d9b3d; color: #0f230a; box-shadow: inset 0 3px 0 #7ebe55, inset 0 -3px 0 #356b28; }
+    .chip[aria-pressed="true"] { background: #f2c94c; color: #2a1a05; box-shadow: inset 0 2px 0 #fce48c, inset 0 -3px 0 #b88a1b; }
+
+    /* ── Theme lab: token values copied from @malilion/block-ui-themes themes.css ── */
+    .lab[data-theme="grassland"] { --block-bg:#1b1e22; --block-surface:#34373c; --block-surface-alt:#26292d; --block-surface-header:#2a2d31; --block-slot:#1e2024; --block-slot-hover:#2c2f34; --block-text:#fff; --block-text-muted:#c9cdd2; --block-focus:#f2c94c; --block-primary:#5d9b3d; --block-primary-light:#7ebe55; --block-primary-dark:#356b28; --block-on-primary:#0f230a; --block-secondary:#8a5a2b; --block-secondary-light:#aa7843; --block-secondary-dark:#5e3c1c; --block-on-secondary:#fff; --block-texture: var(--block-texture-stone); }
+    .lab[data-theme="cave"] { --block-bg:#121417; --block-surface:#2a2c30; --block-surface-alt:#1e2023; --block-surface-header:#232528; --block-slot:#16181a; --block-slot-hover:#25272b; --block-text:#fff; --block-text-muted:#bfc4ca; --block-focus:#52d9d0; --block-primary:#f2c94c; --block-primary-light:#fce48c; --block-primary-dark:#b88a1b; --block-on-primary:#2a1a05; --block-secondary:#737373; --block-secondary-light:#959595; --block-secondary-dark:#414141; --block-on-secondary:#fff; --block-texture: var(--block-texture-stone); }
+    .lab[data-theme="deepslate"] { --block-bg:#1d2025; --block-surface:#292929; --block-surface-alt:#1f1f21; --block-surface-header:#232325; --block-slot:#18181a; --block-slot-hover:#2a2a2d; --block-text:#fff; --block-text-muted:#c9cdd2; --block-focus:#f2c94c; --block-primary:#52d9d0; --block-primary-light:#a5f3ee; --block-primary-dark:#1e9b93; --block-on-primary:#0b1f1e; --block-secondary:#737373; --block-secondary-light:#959595; --block-secondary-dark:#414141; --block-on-secondary:#fff; --block-texture: var(--block-texture-deepslate); }
+    .lab[data-theme="nether"] { --block-bg:#190c0c; --block-surface:#3a1818; --block-surface-alt:#281010; --block-surface-header:#2f1313; --block-slot:#1e0b0b; --block-slot-hover:#331616; --block-text:#fff; --block-text-muted:#e8c9c5; --block-focus:#fce48c; --block-primary:#e8772e; --block-primary-light:#ffae4a; --block-primary-dark:#a8461a; --block-on-primary:#200c03; --block-secondary:#f2c94c; --block-secondary-light:#fce48c; --block-secondary-dark:#b88a1b; --block-on-secondary:#2a1a05; --block-texture: var(--block-texture-netherrack); }
+    .lab[data-theme="end"] { --block-bg:#0e0a14; --block-surface:#251b31; --block-surface-alt:#1a1324; --block-surface-header:#1e1629; --block-slot:#120d19; --block-slot-hover:#2a1f38; --block-text:#fff; --block-text-muted:#d2c8e0; --block-focus:#52d9d0; --block-primary:#9a6bd6; --block-primary-light:#be9bec; --block-primary-dark:#6a44a0; --block-on-primary:#160c24; --block-secondary:#d8c78e; --block-secondary-light:#ede1b4; --block-secondary-dark:#a8955c; --block-on-secondary:#1f1a0b; --block-texture: var(--block-texture-end-stone); }
+    .lab {
+      color: var(--block-text);
+      background: linear-gradient(color-mix(in srgb, var(--block-bg) 82%, transparent), color-mix(in srgb, var(--block-bg) 88%, transparent)), var(--block-texture) 0 0 / 64px 64px;
+      transition: background-color var(--pixel) steps(3, end);
+    }
+    .lab-panel { background: var(--block-surface); }
+    .lab-head { background: var(--block-surface-header); }
+    .lab-alt { background: var(--block-surface-alt); }
+    .lab-muted { color: var(--block-text-muted); }
+    .lab-primary { color: var(--block-primary-light); }
+    .lab .btn:focus-visible, .lab .slot:focus-visible { outline-color: var(--block-focus); }
+    .slot {
+      position: relative; width: 100%; aspect-ratio: 1; display: grid; place-items: center;
+      background: var(--block-slot); border: 3px solid var(--ink);
+      box-shadow: inset 3px 3px 0 rgba(0,0,0,0.45), inset -2px -2px 0 rgba(255,255,255,0.07);
+      cursor: pointer; transition: background-color var(--snap) steps(2, end);
+    }
+    .slot:hover { background: var(--block-slot-hover); }
+    .slot[aria-selected="true"] { border-color: var(--block-primary-light); box-shadow: 0 0 0 3px var(--block-primary-dark), inset 3px 3px 0 rgba(0,0,0,0.45); }
+    .slot .amt { position: absolute; right: 2px; bottom: 0; font: 700 11px/1 Silkscreen, monospace; color: #fff; text-shadow: 2px 2px 0 #17191c; }
+    .slot .key { position: absolute; left: 3px; top: 2px; font: 400 9px/1 Silkscreen, monospace; color: var(--block-text-muted); opacity: .8; }
+    .bar { height: 14px; background: var(--block-slot); border: 3px solid var(--ink); }
+    .bar > i { display: block; height: 100%; background: repeating-linear-gradient(90deg, var(--block-primary) 0 14px, var(--block-primary-dark) 14px 16px); box-shadow: inset 0 2px 0 var(--block-primary-light); transition: width var(--pixel) steps(4, end); }
+    .pix svg { display: block; width: 100%; height: 100%; shape-rendering: crispEdges; }
+
+    /* ── Reveal (steps, never springs) ── */
+    .reveal { opacity: 0; transform: translateY(12px); transition: opacity var(--pixel) steps(3, end), transform var(--pixel) steps(3, end); }
+    .reveal.in { opacity: 1; transform: none; }
+    details[open] .chev { transform: rotate(90deg); }
+    .chev { transition: transform var(--snap) steps(2, end); }
+    #toast { transition: transform var(--step) steps(3, end), opacity var(--step) steps(3, end); }
+    .shot-frame img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; background: #1b1e22; }
+    .no-scrollbar { scrollbar-width: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0ms !important; animation: none !important; scroll-behavior: auto !important; }
+      .reveal { opacity: 1; transform: none; }
+      .btn:hover, .btn:active { transform: none; }
+    }
+  </style>
+</head>
+<body class="font-sans text-white antialiased min-h-screen">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] btn m-gold btn-sm" data-i18n="skip">Skip to content</a>
+
+  <!-- ═══ Sticky header: solid bevelled bar (Block UI rule 1: no glassmorphism) ═══ -->
+  <header class="sticky top-0 z-40 bg-[#26292d] border-b-[3px] border-ink shadow-[0_4px_0_rgba(0,0,0,0.45)]">
+    <nav class="mx-auto max-w-6xl px-4 h-16 flex items-center gap-4" aria-label="Primary">
+      <a href="#top" class="flex items-center gap-3 shrink-0 focus-ring">
+        <img src="./assets/logo.svg" width="36" height="36" alt="" class="pixelated">
+        <span class="font-pixel font-bold text-lg tracking-wider">Block UI</span>
+        <span class="hidden sm:inline-block font-mono text-[11px] px-2 py-0.5 bg-slot well text-grass-light">v0.6.1</span>
+      </a>
+      <ul class="hidden lg:flex items-center gap-1 ml-4 text-sm text-muted">
+        <li><a class="px-3 py-2 hover:text-white hover:bg-[#34373c] focus-ring" href="#lab" data-i18n="nav.lab">Theme lab</a></li>
+        <li><a class="px-3 py-2 hover:text-white hover:bg-[#34373c] focus-ring" href="#gallery" data-i18n="nav.gallery">Gallery</a></li>
+        <li><a class="px-3 py-2 hover:text-white hover:bg-[#34373c] focus-ring" href="#components" data-i18n="nav.components">Components</a></li>
+        <li><a class="px-3 py-2 hover:text-white hover:bg-[#34373c] focus-ring" href="#install" data-i18n="nav.install">Install</a></li>
+        <li><a class="px-3 py-2 hover:text-white hover:bg-[#34373c] focus-ring" href="#faq" data-i18n="nav.faq">FAQ</a></li>
+      </ul>
+      <div class="ml-auto flex items-center gap-2">
+        <button id="lang-toggle" type="button" class="btn btn-sm m-stone" aria-label="Switch language / 切換語言">
+          <i data-lucide="languages" class="w-4 h-4"></i><span id="lang-label">繁體中文</span>
+        </button>
+        <a href="https://github.com/malilion/BlockUI" target="_blank" rel="noopener" class="btn btn-sm m-grass hidden sm:inline-flex">
+          <i data-lucide="star" class="w-4 h-4"></i><span data-i18n="nav.star">Star on GitHub</span>
+        </a>
+        <button id="menu-btn" type="button" class="btn btn-sm m-stone lg:hidden" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menu">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </nav>
+    <div id="mobile-menu" class="hidden lg:hidden border-t-[3px] border-ink bg-[#26292d]">
+      <ul class="mx-auto max-w-6xl px-4 py-3 grid grid-cols-2 gap-2 text-sm">
+        <li><a class="block px-3 py-2 bg-slot well focus-ring" href="#lab" data-i18n="nav.lab">Theme lab</a></li>
+        <li><a class="block px-3 py-2 bg-slot well focus-ring" href="#gallery" data-i18n="nav.gallery">Gallery</a></li>
+        <li><a class="block px-3 py-2 bg-slot well focus-ring" href="#components" data-i18n="nav.components">Components</a></li>
+        <li><a class="block px-3 py-2 bg-slot well focus-ring" href="#install" data-i18n="nav.install">Install</a></li>
+        <li><a class="block px-3 py-2 bg-slot well focus-ring" href="#faq" data-i18n="nav.faq">FAQ</a></li>
+        <li><a class="block px-3 py-2 bg-slot well focus-ring" href="https://github.com/malilion/BlockUI" target="_blank" rel="noopener">GitHub ↗</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ═══ Hero ═══ -->
+    <section id="top" class="relative">
+      <div class="mx-auto max-w-6xl px-4 pt-14 pb-16 lg:pt-20 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[1.05fr_1fr] gap-12 items-center">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-slot well text-xs font-mono text-muted">
+            <span class="relative flex w-2.5 h-2.5"><span class="absolute inset-0 bg-grass-light animate-ping" style="animation-timing-function: steps(2,end)"></span><span class="relative w-2.5 h-2.5 bg-grass"></span></span>
+            <span data-i18n="hero.pill">React 18 / 19 · TypeScript · npm @malilion/block-ui-react</span>
+          </div>
+          <h1 class="mt-6 font-pixel font-bold leading-[1.08] text-[2.5rem] sm:text-6xl tracking-tight [text-wrap:balance]">
+            <span data-i18n="hero.h1a">Every interaction</span><br>
+            <span class="text-grass-light [text-shadow:4px_4px_0_#17191c]" data-i18n="hero.h1b">is a block.</span>
+          </h1>
+          <p class="mt-6 text-lg text-muted max-w-xl leading-relaxed [text-wrap:pretty]" data-i18n="hero.sub">
+            A React component library in the language of block-building survival games. Buttons are bevelled blocks that snap up and press down, inventories are real keyboard grids, health is drawn in hearts and the crafting table turns a grid into a result.
+          </p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a href="#install" class="btn btn-lg m-grass"><i data-lucide="pickaxe" class="w-5 h-5"></i><span data-i18n="hero.cta">Quick install</span></a>
+            <a href="https://malilion.github.io/BlockUI/playground/" target="_blank" rel="noopener" class="btn btn-lg m-stone"><i data-lucide="gamepad-2" class="w-5 h-5"></i><span data-i18n="hero.cta2">Open playground</span></a>
+          </div>
+          <button type="button" data-copy="pnpm add @malilion/block-ui-react" class="copy mt-5 group w-full max-w-md flex items-center gap-3 px-4 py-3 bg-slot well font-mono text-sm text-left focus-ring">
+            <span class="text-grass-light select-none">$</span>
+            <span class="truncate">pnpm add @malilion/block-ui-react</span>
+            <i data-lucide="copy" class="ml-auto w-4 h-4 text-muted group-hover:text-white"></i>
+          </button>
+          <ul class="mt-6 flex flex-wrap gap-2 text-xs font-mono" aria-label="Facts">
+            <li class="px-2.5 py-1 bg-[#34373c] bevel-flat">v0.6.1</li>
+            <li class="px-2.5 py-1 bg-[#34373c] bevel-flat">Apache-2.0</li>
+            <li class="px-2.5 py-1 bg-[#34373c] bevel-flat" data-i18n="hero.b1">50+ components</li>
+            <li class="px-2.5 py-1 bg-[#34373c] bevel-flat" data-i18n="hero.b2">5 themes</li>
+            <li class="px-2.5 py-1 bg-[#34373c] bevel-flat" data-i18n="hero.b3">WCAG 2.2 AA</li>
+          </ul>
+        </div>
+        <figure>
+          <div class="relative">
+          <div class="hidden sm:block absolute inset-0 bg-grass-dark/40 translate-x-3 translate-y-3 border-[3px] border-ink" aria-hidden="true"></div>
+          <a href="https://malilion.github.io/BlockUI/playground/" target="_blank" rel="noopener" class="relative block bg-[#26292d] bevel focus-ring">
+            <div class="flex items-center gap-2 px-3 py-2 bg-[#2a2d31] border-b-[3px] border-ink">
+              <span class="w-3 h-3 bg-redstone-light border-2 border-ink"></span><span class="w-3 h-3 bg-gold border-2 border-ink"></span><span class="w-3 h-3 bg-grass-light border-2 border-ink"></span>
+              <span class="ml-2 font-mono text-[11px] text-muted truncate">malilion.github.io/BlockUI/playground</span>
+            </div>
+            <img src="./assets/hero.webp" width="1440" height="900" alt="Block UI playground dashboard: sidebar, player card with XP bar, world card, and grass, stone, dirt, wood, diamond, emerald, gold, redstone and obsidian buttons." data-i18n-alt="hero.alt" class="block w-full h-auto" fetchpriority="high">
+          </a>
+          </div>
+          <figcaption class="mt-5 text-xs text-muted font-mono" data-i18n="hero.cap">The playground: every component in one app, with a theme switcher.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ═══ Theme lab (interactive) ═══ -->
+    <section id="lab" class="border-y-[3px] border-ink bg-[#15171a]/80">
+      <div class="mx-auto max-w-6xl px-4 py-20">
+        <div class="reveal max-w-2xl">
+          <p class="font-pixel text-sm text-gold" data-i18n="lab.kicker">Theme lab</p>
+          <h2 class="mt-3 font-pixel font-bold text-3xl sm:text-4xl [text-wrap:balance]" data-i18n="lab.h">One attribute. Five worlds.</h2>
+          <p class="mt-4 text-muted leading-relaxed" data-i18n-html="lab.p">Every component reads <code class="font-mono text-diamond">--block-*</code> CSS variables, so a single <code class="font-mono text-diamond">data-theme</code> switches the whole UI. Pick a theme, press <kbd class="font-mono px-1 bg-slot well text-xs">1</kbd>–<kbd class="font-mono px-1 bg-slot well text-xs">9</kbd> for the hotbar, and mine some diamonds.</p>
+        </div>
+
+        <div class="reveal mt-8 flex flex-wrap gap-2" role="tablist" aria-label="Theme" id="theme-tabs">
+          <button role="tab" class="tab btn btn-sm m-stone" data-theme-pick="grassland" aria-selected="true">Grassland</button>
+          <button role="tab" class="tab btn btn-sm m-stone" data-theme-pick="cave" aria-selected="false">Cave</button>
+          <button role="tab" class="tab btn btn-sm m-stone" data-theme-pick="deepslate" aria-selected="false">Deepslate</button>
+          <button role="tab" class="tab btn btn-sm m-stone" data-theme-pick="nether" aria-selected="false">Nether</button>
+          <button role="tab" class="tab btn btn-sm m-stone" data-theme-pick="end" aria-selected="false">End</button>
+        </div>
+
+        <div id="lab-preview" class="lab reveal mt-6 p-4 sm:p-6 bevel" data-theme="grassland" role="tabpanel" aria-label="Theme preview">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <code class="font-mono text-xs px-2 py-1 bg-black/30 well lab-primary">&lt;BlockUIProvider theme="<span id="theme-name">grassland</span>"&gt;</code>
+            <span class="font-mono text-xs lab-muted" id="theme-feel">Stone gray · Grass green · Default, daylight survival</span>
+          </div>
+
+          <div class="grid lg:grid-cols-[1.25fr_1fr] gap-5">
+            <!-- Player HUD -->
+            <div class="lab-panel bevel-flat">
+              <div class="lab-head px-4 py-2.5 border-b-[3px] border-ink flex items-center gap-2">
+                <span class="pix w-5 h-5" data-icon="Player"></span>
+                <span class="font-pixel text-sm font-bold tracking-widest">Player HUD</span>
+              </div>
+              <div class="p-4 space-y-4">
+                <div class="flex flex-wrap gap-x-8 gap-y-3">
+                  <div>
+                    <div class="font-mono text-[11px] lab-muted mb-1" data-i18n="lab.health">Health 15 / 20</div>
+                    <div class="flex gap-0.5" id="hearts" role="img" aria-label="Health: 15 of 20"></div>
+                  </div>
+                  <div>
+                    <div class="font-mono text-[11px] lab-muted mb-1" data-i18n="lab.hunger">Hunger 18 / 20</div>
+                    <div class="flex gap-0.5" id="hunger" role="img" aria-label="Hunger: 18 of 20"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between font-mono text-[11px] lab-muted mb-1"><span data-i18n="lab.level">Level 42</span><span id="xp-label">1,250 / 2,000 XP</span></div>
+                  <div class="bar"><i id="xp-bar" style="width:62.5%"></i></div>
+                </div>
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="font-mono text-[11px] lab-muted" data-i18n="lab.hotbar">Hotbar</span>
+                    <span class="font-pixel text-xs lab-primary" id="hotbar-name" aria-live="polite">Diamond Sword</span>
+                  </div>
+                  <div id="hotbar" role="grid" aria-label="Hotbar" class="grid grid-cols-9 gap-1"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quest card + buttons -->
+            <div class="flex flex-col gap-5">
+              <div class="lab-panel bevel-flat">
+                <div class="lab-head px-4 py-2.5 border-b-[3px] border-ink flex items-center gap-2">
+                  <span class="pix w-5 h-5" data-icon="Quest"></span>
+                  <span class="font-pixel text-sm font-bold tracking-widest" data-i18n="lab.quest">Find Diamonds</span>
+                </div>
+                <div class="p-4">
+                  <p class="text-sm lab-muted" data-i18n="lab.questdesc">Mine 10 diamonds.</p>
+                  <div class="mt-3 flex items-center gap-3">
+                    <div class="bar flex-1"><i id="quest-bar" style="width:70%"></i></div>
+                    <span class="font-pixel text-sm" id="quest-count">7 / 10</span>
+                  </div>
+                  <div class="mt-3 flex items-center gap-3 font-mono text-[11px] lab-muted">
+                    <span class="inline-flex items-center gap-1"><span class="pix w-4 h-4" data-icon="XPOrb"></span>120 XP</span>
+                    <span class="inline-flex items-center gap-1"><span class="pix w-4 h-4" data-icon="Coin"></span>500</span>
+                  </div>
+                  <div class="mt-4 flex gap-2">
+                    <button type="button" id="mine-btn" class="btn btn-sm m-theme"><span class="pix w-4 h-4" data-icon="Pickaxe"></span><span data-i18n="lab.mine">Mine</span></button>
+                    <button type="button" id="reset-btn" class="btn btn-sm m-stone" data-i18n="lab.reset">Reset</button>
+                  </div>
+                </div>
+              </div>
+              <div class="lab-alt bevel-flat p-4">
+                <div class="font-mono text-[11px] lab-muted mb-3">&lt;BlockButton variant=…&gt;</div>
+                <div class="flex flex-wrap gap-2" id="mat-buttons">
+                  <button type="button" class="btn btn-sm m-grass" data-mat="grass">Grass</button>
+                  <button type="button" class="btn btn-sm m-stone" data-mat="stone">Stone</button>
+                  <button type="button" class="btn btn-sm m-wood" data-mat="wood">Wood</button>
+                  <button type="button" class="btn btn-sm m-diamond" data-mat="diamond">Diamond</button>
+                  <button type="button" class="btn btn-sm m-gold" data-mat="gold">Gold</button>
+                  <button type="button" class="btn btn-sm m-redstone" data-mat="redstone">Redstone</button>
+                  <button type="button" class="btn btn-sm m-obsidian" data-mat="obsidian">Obsidian</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="mt-4 text-xs text-muted font-mono" data-i18n-html="lab.note">A hand-built sketch with the library's real theme tokens and pixel icons. For the actual React components, open the <a class="underline decoration-dotted hover:text-white" href="https://malilion.github.io/BlockUI/playground/" target="_blank" rel="noopener">playground</a> or <a class="underline decoration-dotted hover:text-white" href="https://malilion.github.io/BlockUI/" target="_blank" rel="noopener">Storybook</a>.</p>
+      </div>
+    </section>
+
+    <!-- ═══ Signature features ═══ -->
+    <section class="mx-auto max-w-6xl px-4 py-20">
+      <div class="reveal max-w-2xl">
+        <p class="font-pixel text-sm text-gold" data-i18n="feat.kicker">Why Block UI</p>
+        <h2 class="mt-3 font-pixel font-bold text-3xl sm:text-4xl [text-wrap:balance]" data-i18n="feat.h">Not a SaaS dashboard with a pixel font.</h2>
+      </div>
+      <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <article class="reveal bg-[#34373c] bevel p-5">
+          <span class="pix block w-10 h-10" data-icon="Inventory"></span>
+          <h3 class="mt-4 font-bold text-lg" data-i18n="f1.t">Signature game UI</h3>
+          <p class="mt-2 text-sm text-muted leading-relaxed" data-i18n="f1.d">InventoryGrid, ItemStack, Hotbar, CraftingTable, Furnace, QuestCard, AchievementCard and PlayerHUD, ready to drop in.</p>
+        </article>
+        <article class="reveal bg-[#34373c] bevel p-5">
+          <span class="pix block w-10 h-10" data-icon="GrassBlock"></span>
+          <h3 class="mt-4 font-bold text-lg" data-i18n="f2.t">5 themes, 1 attribute</h3>
+          <p class="mt-2 text-sm text-muted leading-relaxed" data-i18n="f2.d">Grassland, Cave, Deepslate, Nether and End. Tokens ship as TypeScript objects and --block-* CSS variables; components never hard-code colors.</p>
+        </article>
+        <article class="reveal bg-[#34373c] bevel p-5">
+          <span class="pix block w-10 h-10" data-icon="Diamond"></span>
+          <h3 class="mt-4 font-bold text-lg" data-i18n="f3.t">Original pixel art</h3>
+          <p class="mt-2 text-sm text-muted leading-relaxed" data-i18n="f3.d">@malilion/block-ui-icons: 50+ tree-shakable 16 × 16 pixel icons, plus procedural stone, dirt and planks textures. No third-party game assets.</p>
+        </article>
+        <article class="reveal bg-[#34373c] bevel p-5">
+          <span class="pix block w-10 h-10" data-icon="Compass"></span>
+          <h3 class="mt-4 font-bold text-lg" data-i18n="f4.t">Accessible by default</h3>
+          <p class="mt-2 text-sm text-muted leading-relaxed" data-i18n="f4.d">WCAG 2.2 AA. Axe runs on every story in all five themes in CI. ARIA grid, tabs and dialog patterns, focus trapping and visible focus rings.</p>
+        </article>
+        <article class="reveal bg-[#34373c] bevel p-5">
+          <span class="pix block w-10 h-10" data-icon="Torch"></span>
+          <h3 class="mt-4 font-bold text-lg" data-i18n="f5.t">Mechanical motion</h3>
+          <p class="mt-2 text-sm text-muted leading-relaxed" data-i18n="f5.d">Snap, step and pixel: 80 / 120 / 160 ms with steps() easing. No springs, no blur, and it respects prefers-reduced-motion.</p>
+        </article>
+        <article class="reveal bg-[#34373c] bevel p-5">
+          <span class="pix block w-10 h-10" data-icon="Book"></span>
+          <h3 class="mt-4 font-bold text-lg" data-i18n="f6.t">English and 繁體中文</h3>
+          <p class="mt-2 text-sm text-muted leading-relaxed" data-i18n="f6.d">Every built-in string comes from BlockUIProvider messages. Traditional Chinese ships as zhTWMessages; override only the strings you need.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ═══ Gallery ═══ -->
+    <section id="gallery" class="border-y-[3px] border-ink bg-[#15171a]/80">
+      <div class="mx-auto max-w-6xl px-4 py-20">
+        <div class="reveal max-w-2xl">
+          <p class="font-pixel text-sm text-gold" data-i18n="gal.kicker">Gallery</p>
+          <h2 class="mt-3 font-pixel font-bold text-3xl sm:text-4xl" data-i18n="gal.h">Built from blocks, screen by screen.</h2>
+        </div>
+        <div class="reveal mt-8 flex gap-2 overflow-x-auto no-scrollbar pb-2" role="tablist" aria-label="Gallery" id="gal-tabs">
+          <button role="tab" class="tab btn btn-sm m-stone shrink-0" data-shot="0" aria-selected="true" data-i18n="gal.t0">Inventory</button>
+          <button role="tab" class="tab btn btn-sm m-stone shrink-0" data-shot="1" aria-selected="false" data-i18n="gal.t1">Crafting</button>
+          <button role="tab" class="tab btn btn-sm m-stone shrink-0" data-shot="2" aria-selected="false" data-i18n="gal.t2">Cards</button>
+          <button role="tab" class="tab btn btn-sm m-stone shrink-0" data-shot="3" aria-selected="false" data-i18n="gal.t3">Feedback</button>
+          <button role="tab" class="tab btn btn-sm m-stone shrink-0" data-shot="4" aria-selected="false" data-i18n="gal.t4">Nether</button>
+          <button role="tab" class="tab btn btn-sm m-stone shrink-0" data-shot="5" aria-selected="false" data-i18n="gal.t5">End</button>
+        </div>
+        <div class="reveal mt-4 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_260px] gap-6 items-start">
+          <figure class="shot-frame bg-[#26292d] bevel" role="tabpanel">
+            <img id="shot-img" src="./assets/inventory.webp" width="1440" height="900" alt="" class="block w-full h-auto" loading="lazy">
+            <figcaption id="shot-cap" class="px-4 py-3 border-t-[3px] border-ink text-sm text-muted"></figcaption>
+          </figure>
+          <figure class="hidden lg:block bg-[#26292d] bevel p-3">
+            <img src="./assets/mobile.webp" width="390" height="844" alt="Block UI on a phone: the sidebar turns into a hotbar at the bottom of the screen." data-i18n-alt="gal.mobilealt" class="block w-full h-auto" loading="lazy">
+            <figcaption class="mt-3 text-xs text-muted font-mono" data-i18n="gal.mobile">Mobile: the sidebar becomes a bottom hotbar.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ Components catalogue ═══ -->
+    <section id="components" class="mx-auto max-w-6xl px-4 py-20">
+      <div class="reveal max-w-2xl">
+        <p class="font-pixel text-sm text-gold" data-i18n="cmp.kicker">Components</p>
+        <h2 class="mt-3 font-pixel font-bold text-3xl sm:text-4xl" data-i18n="cmp.h">The whole inventory.</h2>
+        <p class="mt-4 text-muted" data-i18n="cmp.p">Every component forwards its ref and accepts className and native attributes. Filter by category or search by name.</p>
+      </div>
+      <div class="reveal mt-8 flex flex-col md:flex-row gap-3 md:items-center">
+        <div class="flex flex-wrap gap-2" id="cat-chips"></div>
+        <label class="md:ml-auto flex items-center gap-2 px-3 h-11 bg-slot well min-w-0 md:w-64">
+          <i data-lucide="search" class="w-4 h-4 text-muted shrink-0"></i>
+          <span class="sr-only" data-i18n="cmp.search">Search components</span>
+          <input id="cmp-search" type="search" class="bg-transparent outline-none w-full font-mono text-sm placeholder:text-muted/60" placeholder="InventoryGrid…" autocomplete="off">
+        </label>
+      </div>
+      <div class="reveal mt-6 bg-[#26292d] bevel p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-4 font-mono text-xs text-muted">
+          <span id="cmp-count"></span>
+          <button type="button" id="cmp-clear" class="underline decoration-dotted hover:text-white disabled:opacity-40 disabled:no-underline disabled:cursor-not-allowed" data-i18n="cmp.clear">Clear filters</button>
+        </div>
+        <ul id="cmp-list" class="flex flex-wrap gap-2"></ul>
+        <p id="cmp-empty" class="hidden py-8 text-center text-muted text-sm" data-i18n="cmp.empty">No component matches. Try another name.</p>
+      </div>
+    </section>
+
+    <!-- ═══ Design principles ═══ -->
+    <section class="border-y-[3px] border-ink bg-[#15171a]/80">
+      <div class="mx-auto max-w-6xl px-4 py-20 grid lg:grid-cols-[1fr_1.3fr] gap-12">
+        <div class="reveal">
+          <p class="font-pixel text-sm text-gold" data-i18n="dp.kicker">Design principles</p>
+          <h2 class="mt-3 font-pixel font-bold text-3xl sm:text-4xl [text-wrap:balance]" data-i18n="dp.h">Five rules every block obeys.</h2>
+          <div class="mt-8 grid grid-cols-5 gap-1.5 max-w-xs" aria-hidden="true">
+            <span class="aspect-square bg-grass bevel-flat"></span><span class="aspect-square bg-dirt bevel-flat"></span><span class="aspect-square bg-[#737373] bevel-flat"></span><span class="aspect-square bg-diamond bevel-flat"></span><span class="aspect-square bg-gold bevel-flat"></span>
+            <span class="aspect-square bg-wood bevel-flat"></span><span class="aspect-square bg-[#35b84b] bevel-flat"></span><span class="aspect-square bg-redstone bevel-flat"></span><span class="aspect-square bg-[#292929] bevel-flat"></span><span class="aspect-square bg-[#251b31] bevel-flat"></span>
+          </div>
+        </div>
+        <ol class="space-y-3">
+          <li class="reveal flex gap-4 bg-[#34373c] bevel-flat p-4"><span class="font-pixel text-2xl text-grass-light w-8 shrink-0">1</span><div><h3 class="font-bold" data-i18n="dp1.t">Block first</h3><p class="mt-1 text-sm text-muted" data-i18n="dp1.d">Squares, rectangles and grids. No pills, glassmorphism or floating blurred shadows; corners never exceed 6 px.</p></div></li>
+          <li class="reveal flex gap-4 bg-[#34373c] bevel-flat p-4"><span class="font-pixel text-2xl text-grass-light w-8 shrink-0">2</span><div><h3 class="font-bold" data-i18n="dp2.t">Pixel bevel</h3><p class="mt-1 text-sm text-muted" data-i18n="dp2.d">A 3 px outline with a light top-left and dark bottom-right bevel. Shadows are hard pixel offsets, never blurred.</p></div></li>
+          <li class="reveal flex gap-4 bg-[#34373c] bevel-flat p-4"><span class="font-pixel text-2xl text-grass-light w-8 shrink-0">3</span><div><h3 class="font-bold" data-i18n="dp3.t">Mechanical motion</h3><p class="mt-1 text-sm text-muted" data-i18n="dp3.d">80 / 120 / 160 ms, steps() easing, small translations. No springs, bounces, large scales or blur.</p></div></li>
+          <li class="reveal flex gap-4 bg-[#34373c] bevel-flat p-4"><span class="font-pixel text-2xl text-grass-light w-8 shrink-0">4</span><div><h3 class="font-bold" data-i18n="dp4.t">Tokens only</h3><p class="mt-1 text-sm text-muted" data-i18n="dp4.d">Components use var(--block-*). Hard-coded colors live only in the token and theme packages.</p></div></li>
+          <li class="reveal flex gap-4 bg-[#34373c] bevel-flat p-4"><span class="font-pixel text-2xl text-grass-light w-8 shrink-0">5</span><div><h3 class="font-bold" data-i18n="dp5.t">Functional before decorative</h3><p class="mt-1 text-sm text-muted" data-i18n="dp5.d">Readability, contrast, keyboard navigation, screen readers and responsive layouts come first. The game feel is never an excuse to skip them.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ═══ Block Miner ═══ -->
+    <section class="mx-auto max-w-6xl px-4 py-20 grid lg:grid-cols-2 gap-10 items-center">
+      <a href="https://malilion.github.io/BlockUI/game/" target="_blank" rel="noopener" class="reveal block bg-[#26292d] bevel focus-ring order-last lg:order-first">
+        <img src="./assets/game.webp" width="1440" height="900" alt="Block Miner: a mine grid, player HUD, hotbar and quest cards." data-i18n-alt="game.alt" class="block w-full h-auto" loading="lazy">
+      </a>
+      <div class="reveal">
+        <p class="font-pixel text-sm text-gold" data-i18n="game.kicker">Demo game</p>
+        <h2 class="mt-3 font-pixel font-bold text-3xl sm:text-4xl" data-i18n="game.h">Play Block Miner.</h2>
+        <p class="mt-4 text-muted leading-relaxed" data-i18n="game.p">A small mining and crafting game built only from the published npm packages, in Traditional Chinese through zhTWMessages. Dig through five layers that switch the theme, craft tools in RecipeBook, smelt ore in Furnace, trade with TradingUI and fight monsters shown in a BossBar. Progress is saved in the browser.</p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="https://malilion.github.io/BlockUI/game/" target="_blank" rel="noopener" class="btn m-diamond"><i data-lucide="play" class="w-4 h-4"></i><span data-i18n="game.cta">Play in the browser</span></a>
+          <a href="https://github.com/malilion/BlockUI/tree/main/apps/game" target="_blank" rel="noopener" class="btn m-stone"><i data-lucide="code-2" class="w-4 h-4"></i><span data-i18n="game.src">Source</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ Install ═══ -->
+    <section id="install" class="border-y-[3px] border-ink bg-[#15171a]/80">
+      <div class="mx-auto max-w-6xl px-4 py-20">
+        <div class="reveal max-w-2xl">
+          <p class="font-pixel text-sm text-gold" data-i18n="ins.kicker">Install</p>
+          <h2 class="mt-3 font-pixel font-bold text-3xl sm:text-4xl" data-i18n="ins.h">Place your first block.</h2>
+          <p class="mt-4 text-muted" data-i18n="ins.p">@malilion/block-ui-react installs the tokens, themes and icons packages for you. It supports React 18.2 and 19; React is the only peer dependency.</p>
+        </div>
+
+        <div class="reveal mt-8 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-2 gap-6 items-start">
+          <div class="bg-[#26292d] bevel">
+            <div class="flex flex-wrap gap-1 p-2 border-b-[3px] border-ink bg-[#2a2d31]" role="tablist" aria-label="Install command" id="ins-tabs"></div>
+            <div class="p-4">
+              <div class="flex items-start gap-3 bg-slot well px-4 py-3">
+                <pre class="font-mono text-sm whitespace-pre-wrap break-all flex-1 min-w-0"><code id="ins-cmd"></code></pre>
+                <button type="button" id="ins-copy" class="btn btn-sm m-stone shrink-0" aria-label="Copy"><i data-lucide="copy" class="w-4 h-4"></i></button>
+              </div>
+              <p id="ins-note" class="mt-3 text-sm text-muted"></p>
+            </div>
+          </div>
+
+          <div class="bg-[#26292d] bevel">
+            <div class="flex items-center justify-between px-4 py-2.5 border-b-[3px] border-ink bg-[#2a2d31]">
+              <span class="font-mono text-xs text-muted">App.tsx</span>
+              <button type="button" class="copy btn btn-sm m-stone" data-copy-from="quickstart" aria-label="Copy"><i data-lucide="copy" class="w-4 h-4"></i></button>
+            </div>
+<pre class="p-4 overflow-x-auto text-[13px] leading-relaxed font-mono"><code id="quickstart"><span class="text-[#c792ea]">import</span> <span class="text-diamond">"@malilion/block-ui-react/styles.css"</span>;
+<span class="text-[#c792ea]">import</span> { BlockUIProvider, BlockButton, InventoryGrid,
+  InventorySlot, ItemStack, QuestCard } <span class="text-[#c792ea]">from</span> <span class="text-diamond">"@malilion/block-ui-react"</span>;
+<span class="text-[#c792ea]">import</span> { DiamondIcon } <span class="text-[#c792ea]">from</span> <span class="text-diamond">"@malilion/block-ui-icons"</span>;
+
+<span class="text-[#c792ea]">export default function</span> <span class="text-gold">App</span>() {
+  <span class="text-[#c792ea]">return</span> (
+    &lt;<span class="text-grass-light">BlockUIProvider</span> theme=<span class="text-diamond">"deepslate"</span>&gt;
+      &lt;<span class="text-grass-light">InventoryGrid</span> columns={9} rows={3}&gt;
+        &lt;<span class="text-grass-light">InventorySlot</span>&gt;
+          &lt;<span class="text-grass-light">ItemStack</span> icon={&lt;<span class="text-grass-light">DiamondIcon</span> /&gt;} amount={12} maxAmount={64} name=<span class="text-diamond">"Diamond"</span> /&gt;
+        &lt;/<span class="text-grass-light">InventorySlot</span>&gt;
+      &lt;/<span class="text-grass-light">InventoryGrid</span>&gt;
+      &lt;<span class="text-grass-light">QuestCard</span> title=<span class="text-diamond">"Find Diamonds"</span> description=<span class="text-diamond">"Mine 10 diamonds."</span>
+        progress={7} max={10} xp={120} coins={500} /&gt;
+      &lt;<span class="text-grass-light">BlockButton</span> variant=<span class="text-diamond">"grass"</span>&gt;Start&lt;/<span class="text-grass-light">BlockButton</span>&gt;
+    &lt;/<span class="text-grass-light">BlockUIProvider</span>&gt;
+  );
+}</code></pre>
+          </div>
+        </div>
+
+        <div class="reveal mt-6 grid sm:grid-cols-3 gap-4 text-sm">
+          <div class="bg-[#34373c] bevel-flat p-4"><span class="font-mono text-xs text-muted">@malilion/block-ui-tokens</span><p class="mt-1" data-i18n="pk1">Design tokens as TypeScript and tokens.css</p></div>
+          <div class="bg-[#34373c] bevel-flat p-4"><span class="font-mono text-xs text-muted">@malilion/block-ui-themes</span><p class="mt-1" data-i18n="pk2">The five themes as TypeScript and themes.css</p></div>
+          <div class="bg-[#34373c] bevel-flat p-4"><span class="font-mono text-xs text-muted">@malilion/block-ui-icons</span><p class="mt-1" data-i18n="pk3">50+ pixel-art React icons (16 / 24 / 32 px)</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ FAQ ═══ -->
+    <section id="faq" class="mx-auto max-w-3xl px-4 py-20">
+      <div class="reveal">
+        <p class="font-pixel text-sm text-gold" data-i18n="faq.kicker">FAQ</p>
+        <h2 class="mt-3 font-pixel font-bold text-3xl sm:text-4xl" data-i18n="faq.h">Questions from the crafting table.</h2>
+      </div>
+      <div class="mt-8 space-y-3" id="faq-list">
+        <details class="reveal bg-[#34373c] bevel-flat group"><summary class="flex items-center gap-3 cursor-pointer list-none px-4 py-4 font-semibold"><i data-lucide="chevron-right" class="chev w-4 h-4 text-gold shrink-0"></i><span data-i18n="q1">What license is Block UI under?</span></summary><p class="px-4 pb-4 pl-11 text-sm text-muted leading-relaxed" data-i18n="a1">Apache License 2.0. The pixel icons, textures and illustrations are original artwork, free to use along with the library.</p></details>
+        <details class="reveal bg-[#34373c] bevel-flat group"><summary class="flex items-center gap-3 cursor-pointer list-none px-4 py-4 font-semibold"><i data-lucide="chevron-right" class="chev w-4 h-4 text-gold shrink-0"></i><span data-i18n="q2">Is it affiliated with Mojang or Microsoft?</span></summary><p class="px-4 pb-4 pl-11 text-sm text-muted leading-relaxed" data-i18n="a2">No. Block UI is not affiliated with Mojang or Microsoft. All artwork is original and no third-party game textures, logos or characters are bundled.</p></details>
+        <details class="reveal bg-[#34373c] bevel-flat group"><summary class="flex items-center gap-3 cursor-pointer list-none px-4 py-4 font-semibold"><i data-lucide="chevron-right" class="chev w-4 h-4 text-gold shrink-0"></i><span data-i18n="q3">Which React versions and browsers are supported?</span></summary><p class="px-4 pb-4 pl-11 text-sm text-muted leading-relaxed" data-i18n="a3">React 18.2 and 19. Browsers: the last two major versions of Chrome, Edge, Firefox and Safari. It uses modern CSS such as color-mix(), :has(), clip-path, aspect-ratio and dvh.</p></details>
+        <details class="reveal bg-[#34373c] bevel-flat group"><summary class="flex items-center gap-3 cursor-pointer list-none px-4 py-4 font-semibold"><i data-lucide="chevron-right" class="chev w-4 h-4 text-gold shrink-0"></i><span data-i18n="q4">Does it work with server-side rendering?</span></summary><p class="px-4 pb-4 pl-11 text-sm text-muted leading-relaxed" data-i18n="a4">Yes. Components are SSR-safe: browser APIs are only used in effects and event handlers.</p></details>
+        <details class="reveal bg-[#34373c] bevel-flat group"><summary class="flex items-center gap-3 cursor-pointer list-none px-4 py-4 font-semibold"><i data-lucide="chevron-right" class="chev w-4 h-4 text-gold shrink-0"></i><span data-i18n="q5">Will unused components bloat my bundle?</span></summary><p class="px-4 pb-4 pl-11 text-sm text-muted leading-relaxed" data-i18n="a5">No. The packages are ESM built with preserveModules and are tree-shakable, with one CSS file. CI runs a tree-shake check on every push.</p></details>
+        <details class="reveal bg-[#34373c] bevel-flat group"><summary class="flex items-center gap-3 cursor-pointer list-none px-4 py-4 font-semibold"><i data-lucide="chevron-right" class="chev w-4 h-4 text-gold shrink-0"></i><span data-i18n="q6">How do I show the UI in Traditional Chinese?</span></summary><p class="px-4 pb-4 pl-11 text-sm text-muted leading-relaxed" data-i18n="a6">Pass zhTWMessages to BlockUIProvider's messages prop. You can also pass only a few sections; they are merged onto English.</p></details>
+        <details class="reveal bg-[#34373c] bevel-flat group"><summary class="flex items-center gap-3 cursor-pointer list-none px-4 py-4 font-semibold"><i data-lucide="chevron-right" class="chev w-4 h-4 text-gold shrink-0"></i><span data-i18n="q7">What runs in CI?</span></summary><p class="px-4 pb-4 pl-11 text-sm text-muted leading-relaxed" data-i18n="a7">Format, lint, typecheck, unit tests, build, tree-shake check, package install check, Storybook build, every story's interaction test plus an axe scan in all five themes, and Playwright E2E. Releases go to npm through trusted publishing.</p></details>
+      </div>
+    </section>
+
+    <!-- ═══ Final CTA ═══ -->
+    <section class="mx-auto max-w-6xl px-4 pb-20">
+      <div class="reveal relative bg-grass bevel p-8 pb-16 sm:p-12 sm:pb-20 text-grass-on overflow-hidden" style="box-shadow: inset 0 4px 0 #7ebe55, inset 4px 0 0 #7ebe55, inset 0 -6px 0 #356b28, inset -4px 0 0 #356b28, 6px 6px 0 rgba(0,0,0,.5)">
+        <div class="absolute inset-x-0 bottom-0 h-8" style="background: var(--block-texture-dirt) 0 0 / 32px 32px, #79553a; border-top: 3px solid #17191c" aria-hidden="true"></div>
+        <div class="relative flex flex-col lg:flex-row lg:items-center gap-8">
+          <div class="flex-1">
+            <h2 class="font-pixel font-bold text-3xl sm:text-4xl text-[#0f230a]" data-i18n="cta.h">Start crafting your UI.</h2>
+            <p class="mt-3 text-[#0f230a]/90 font-medium max-w-xl" data-i18n="cta.p">Install one package, wrap your app in BlockUIProvider and pick a world.</p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <a href="#install" class="btn btn-lg m-stone"><i data-lucide="pickaxe" class="w-5 h-5"></i><span data-i18n="hero.cta">Quick install</span></a>
+            <a href="https://malilion.github.io/BlockUI/" target="_blank" rel="noopener" class="btn btn-lg m-obsidian"><i data-lucide="book-open" class="w-5 h-5"></i><span data-i18n="cta.docs">Storybook docs</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ═══ Footer ═══ -->
+  <footer class="border-t-[3px] border-ink bg-[#26292d]">
+    <div class="mx-auto max-w-6xl px-4 py-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-8 text-sm">
+      <div class="lg:col-span-2">
+        <div class="flex items-center gap-3"><img src="./assets/logo.svg" width="32" height="32" alt="" class="pixelated"><span class="font-pixel font-bold">Block UI</span></div>
+        <p class="mt-3 text-muted max-w-sm" data-i18n="ft.p">Block × pixel × crafting game-style component library, built for React and TypeScript. By Malilion.</p>
+        <p class="mt-3 text-xs text-muted/80 max-w-sm" data-i18n="ft.credit">Screenshots, logo and pixel icons are from the Block UI repository (Apache-2.0). Not affiliated with Mojang or Microsoft.</p>
+      </div>
+      <div>
+        <h3 class="font-pixel text-xs text-gold" data-i18n="ft.res">Resources</h3>
+        <ul class="mt-3 space-y-2 text-muted">
+          <li><a class="hover:text-white" href="https://malilion.github.io/BlockUI/" target="_blank" rel="noopener">Storybook ↗</a></li>
+          <li><a class="hover:text-white" href="https://malilion.github.io/BlockUI/playground/" target="_blank" rel="noopener">Playground ↗</a></li>
+          <li><a class="hover:text-white" href="https://malilion.github.io/BlockUI/game/" target="_blank" rel="noopener">Block Miner ↗</a></li>
+          <li><a class="hover:text-white" href="https://www.npmjs.com/package/@malilion/block-ui-react" target="_blank" rel="noopener">npm ↗</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="font-pixel text-xs text-gold" data-i18n="ft.repo">Repository</h3>
+        <ul class="mt-3 space-y-2 text-muted">
+          <li><a class="hover:text-white" href="https://github.com/malilion/BlockUI" target="_blank" rel="noopener">GitHub ↗</a></li>
+          <li><a class="hover:text-white" href="https://github.com/malilion/BlockUI/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog ↗</a></li>
+          <li><a class="hover:text-white" href="https://github.com/malilion/BlockUI/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0 ↗</a></li>
+          <li><a class="hover:text-white" href="https://github.com/malilion/BlockUI/issues" target="_blank" rel="noopener">Issues ↗</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t-[3px] border-ink">
+      <div class="mx-auto max-w-6xl px-4 py-4 flex flex-wrap items-center justify-between gap-3 text-xs text-muted font-mono">
+        <span>© 2026 Malilion · Apache-2.0 · <a class="underline decoration-dotted hover:text-white" href="https://github.com/malilion/github-repo-landing-page-skill" target="_blank" rel="noopener">github-repo-landing-page-skill</a></span>
+        <a href="#top" class="btn btn-sm m-stone"><i data-lucide="arrow-up" class="w-4 h-4"></i><span data-i18n="ft.top">Back to top</span></a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="fixed bottom-6 right-6 z-50 translate-y-24 opacity-0 pointer-events-none" role="status" aria-live="polite">
+    <div class="flex items-center gap-2 bg-[#34373c] bevel px-4 py-3 text-sm">
+      <span class="pix w-5 h-5" data-icon="Emerald"></span><span id="toast-text">Copied!</span>
+    </div>
+  </div>
+
+  <script>
+    // Pixel paths of @malilion/block-ui-icons 0.6.1 (Apache-2.0), produced by its own pixelsToPaths().
+    const ICONS = {"Heart":[["#17191C","M2 2h4v1h-4zM10 2h4v1h-4zM1 3h1v1h-1zM6 3h1v1h-1zM9 3h1v1h-1zM14 3h1v1h-1zM0 4h1v1h-1zM7 4h2v1h-2zM15 4h1v1h-1zM0 5h1v1h-1zM15 5h1v1h-1zM0 6h1v1h-1zM15 6h1v1h-1zM0 7h1v1h-1zM15 7h1v1h-1zM1 8h1v1h-1zM14 8h1v1h-1zM2 9h1v1h-1zM13 9h1v1h-1zM3 10h1v1h-1zM12 10h1v1h-1zM4 11h1v1h-1zM11 11h1v1h-1zM5 12h1v1h-1zM10 12h1v1h-1zM6 13h1v1h-1zM9 13h1v1h-1zM7 14h2v1h-2z"],["#FF9C94","M2 3h2v1h-2zM1 4h2v1h-2zM1 5h1v1h-1z"],["#E0473F","M4 3h2v1h-2zM10 3h4v1h-4zM3 4h4v1h-4zM9 4h5v1h-5zM2 5h12v1h-12zM1 6h13v1h-13zM1 7h13v1h-13zM2 8h11v1h-11zM3 9h9v1h-9zM4 10h7v1h-7zM5 11h5v1h-5zM6 12h3v1h-3zM7 13h1v1h-1z"],["#9E1F1A","M14 4h1v1h-1zM14 5h1v1h-1zM14 6h1v1h-1zM14 7h1v1h-1zM13 8h1v1h-1zM12 9h1v1h-1zM11 10h1v1h-1zM10 11h1v1h-1zM9 12h1v1h-1zM8 13h1v1h-1z"]],"Food":[["#17191C","M7 1h5v1h-5zM6 2h1v1h-1zM12 2h2v1h-2zM5 3h1v1h-1zM14 3h1v1h-1zM4 4h1v1h-1zM14 4h1v1h-1zM4 5h1v1h-1zM14 5h1v1h-1zM4 6h1v1h-1zM14 6h1v1h-1zM5 7h1v1h-1zM13 7h1v1h-1zM4 8h3v1h-3zM12 8h1v1h-1zM3 9h1v1h-1zM6 9h6v1h-6zM2 10h1v1h-1zM5 10h1v1h-1zM1 11h1v1h-1zM5 11h1v1h-1zM0 12h1v1h-1zM4 12h1v1h-1zM1 13h3v1h-3z"],["#B0602E","M7 2h5v1h-5zM6 3h1v1h-1zM8 3h5v1h-5zM5 4h1v1h-1zM8 4h5v1h-5zM5 5h1v1h-1zM7 5h6v1h-6zM5 6h7v1h-7zM6 7h5v1h-5z"],["#D98A4E","M7 3h1v1h-1zM6 4h2v1h-2zM6 5h1v1h-1z"],["#7A3A1A","M13 3h1v1h-1zM13 4h1v1h-1zM13 5h1v1h-1zM12 6h2v1h-2zM11 7h2v1h-2zM7 8h5v1h-5z"],["#EDE1B4","M4 9h2v1h-2zM3 10h2v1h-2zM2 11h3v1h-3zM1 12h3v1h-3z"]],"Armor":[["#17191C","M1 1h5v1h-5zM10 1h5v1h-5zM0 2h1v1h-1zM6 2h1v1h-1zM9 2h1v1h-1zM15 2h1v1h-1zM0 3h1v1h-1zM6 3h4v1h-4zM15 3h1v1h-1zM0 4h1v1h-1zM15 4h1v1h-1zM0 5h3v1h-3zM14 5h2v1h-2zM2 6h1v1h-1zM14 6h1v1h-1zM2 7h1v1h-1zM14 7h1v1h-1zM2 8h1v1h-1zM14 8h1v1h-1zM2 9h1v1h-1zM14 9h1v1h-1zM2 10h1v1h-1zM14 10h1v1h-1zM2 11h1v1h-1zM14 11h1v1h-1zM2 12h1v1h-1zM14 12h1v1h-1zM2 13h1v1h-1zM14 13h1v1h-1zM2 14h13v1h-13z"],["#F0F0F0","M1 2h4v1h-4zM1 3h1v1h-1zM1 4h1v1h-1zM3 5h1v1h-1zM3 6h1v1h-1zM3 7h1v1h-1zM3 8h1v1h-1zM3 9h1v1h-1zM3 10h1v1h-1zM3 11h1v1h-1zM3 12h1v1h-1z"],["#9C9C9C","M5 2h1v1h-1zM13 2h2v1h-2zM5 3h1v1h-1zM13 3h2v1h-2zM13 4h2v1h-2zM13 5h1v1h-1zM13 6h1v1h-1zM13 7h1v1h-1zM13 8h1v1h-1zM13 9h1v1h-1zM13 10h1v1h-1zM13 11h1v1h-1zM13 12h1v1h-1zM3 13h11v1h-11z"],["#D8D8D8","M10 2h3v1h-3zM2 3h3v1h-3zM10 3h3v1h-3zM2 4h11v1h-11zM4 5h9v1h-9zM4 6h9v1h-9zM4 7h9v1h-9zM4 8h9v1h-9zM4 9h9v1h-9zM4 10h9v1h-9zM4 11h9v1h-9zM4 12h9v1h-9z"]],"XPOrb":[["#17191C","M7 1h2v1h-2zM5 2h2v1h-2zM9 2h2v1h-2zM4 3h1v1h-1zM11 3h1v1h-1zM3 4h1v1h-1zM12 4h1v1h-1zM2 5h1v1h-1zM13 5h1v1h-1zM2 6h1v1h-1zM13 6h1v1h-1zM1 7h1v1h-1zM14 7h1v1h-1zM1 8h1v1h-1zM14 8h1v1h-1zM2 9h1v1h-1zM13 9h1v1h-1zM2 10h1v1h-1zM13 10h1v1h-1zM3 11h1v1h-1zM12 11h1v1h-1zM4 12h1v1h-1zM11 12h1v1h-1zM5 13h2v1h-2zM9 13h2v1h-2zM7 14h2v1h-2z"],["#71DD80","M7 2h2v1h-2zM5 3h2v1h-2zM9 3h2v1h-2zM4 4h1v1h-1zM6 4h1v1h-1zM11 4h1v1h-1zM3 5h1v1h-1zM5 5h4v1h-4zM12 5h1v1h-1zM3 6h2v1h-2zM7 6h2v1h-2zM2 7h1v1h-1zM5 7h4v1h-4zM13 7h1v1h-1zM2 8h1v1h-1zM5 8h3v1h-3zM3 9h1v1h-1zM3 10h1v1h-1zM4 11h1v1h-1zM5 12h1v1h-1zM7 13h1v1h-1z"],["#35B84B","M7 3h2v1h-2zM5 4h1v1h-1zM7 4h4v1h-4zM4 5h1v1h-1zM9 5h3v1h-3zM9 6h3v1h-3zM3 7h2v1h-2zM9 7h4v1h-4zM3 8h2v1h-2zM8 8h5v1h-5zM4 9h8v1h-8zM4 10h8v1h-8zM5 11h6v1h-6zM7 12h2v1h-2z"],["#FCE48C","M5 6h2v1h-2z"],["#1E7A2F","M12 6h1v1h-1zM13 8h1v1h-1zM12 9h1v1h-1zM12 10h1v1h-1zM11 11h1v1h-1zM6 12h1v1h-1zM9 12h2v1h-2zM8 13h1v1h-1z"]],"Diamond":[["#17191C","M4 1h8v1h-8zM3 2h1v1h-1zM12 2h1v1h-1zM2 3h1v1h-1zM13 3h1v1h-1zM1 4h1v1h-1zM14 4h1v1h-1zM0 5h1v1h-1zM15 5h1v1h-1zM0 6h1v1h-1zM15 6h1v1h-1zM1 7h1v1h-1zM14 7h1v1h-1zM2 8h1v1h-1zM13 8h1v1h-1zM3 9h1v1h-1zM12 9h1v1h-1zM4 10h1v1h-1zM11 10h1v1h-1zM5 11h1v1h-1zM10 11h1v1h-1zM5 12h1v1h-1zM10 12h1v1h-1zM6 13h1v1h-1zM9 13h1v1h-1zM7 14h2v1h-2z"],["#A5F3EE","M4 2h8v1h-8zM3 3h1v1h-1zM12 3h1v1h-1zM2 4h1v1h-1zM13 4h1v1h-1zM1 5h1v1h-1zM14 5h1v1h-1zM1 6h1v1h-1zM2 7h1v1h-1zM3 8h1v1h-1zM4 9h1v1h-1zM5 10h1v1h-1zM6 11h1v1h-1zM6 12h1v1h-1zM7 13h1v1h-1z"],["#52D9D0","M4 3h8v1h-8zM3 4h2v1h-2zM7 4h6v1h-6zM2 5h3v1h-3zM6 5h8v1h-8zM2 6h12v1h-12zM3 7h10v1h-10zM4 8h8v1h-8zM5 9h6v1h-6zM6 10h4v1h-4zM7 11h2v1h-2zM7 12h2v1h-2z"],["#FFFFFF","M5 4h2v1h-2zM5 5h1v1h-1z"],["#1E9B93","M14 6h1v1h-1zM13 7h1v1h-1zM12 8h1v1h-1zM11 9h1v1h-1zM10 10h1v1h-1zM9 11h1v1h-1zM9 12h1v1h-1zM8 13h1v1h-1z"]],"Emerald":[["#17191C","M7 0h2v1h-2zM6 1h1v1h-1zM9 1h1v1h-1zM4 2h2v1h-2zM10 2h2v1h-2zM3 3h1v1h-1zM12 3h1v1h-1zM2 4h1v1h-1zM13 4h1v1h-1zM2 5h1v1h-1zM13 5h1v1h-1zM2 6h1v1h-1zM13 6h1v1h-1zM2 7h1v1h-1zM13 7h1v1h-1zM2 8h1v1h-1zM13 8h1v1h-1zM2 9h1v1h-1zM13 9h1v1h-1zM2 10h1v1h-1zM13 10h1v1h-1zM2 11h1v1h-1zM13 11h1v1h-1zM3 12h1v1h-1zM12 12h1v1h-1zM4 13h2v1h-2zM10 13h2v1h-2zM6 14h1v1h-1zM9 14h1v1h-1zM7 15h2v1h-2z"],["#71DD80","M7 1h2v1h-2zM6 2h1v1h-1zM9 2h1v1h-1zM4 3h2v1h-2zM10 3h2v1h-2zM3 4h1v1h-1zM12 4h1v1h-1zM3 5h1v1h-1zM3 6h1v1h-1zM3 7h1v1h-1zM3 8h1v1h-1zM3 9h1v1h-1zM3 10h1v1h-1zM3 11h1v1h-1zM4 12h1v1h-1zM6 13h1v1h-1zM7 14h1v1h-1z"],["#35B84B","M7 2h2v1h-2zM6 3h4v1h-4zM4 4h3v1h-3zM8 4h4v1h-4zM4 5h2v1h-2zM7 5h5v1h-5zM4 6h2v1h-2zM7 6h5v1h-5zM4 7h8v1h-8zM4 8h8v1h-8zM4 9h8v1h-8zM4 10h8v1h-8zM4 11h8v1h-8zM6 12h4v1h-4zM7 13h2v1h-2z"],["#FFFFFF","M7 4h1v1h-1zM6 5h1v1h-1zM6 6h1v1h-1z"],["#1E7A2F","M12 5h1v1h-1zM12 6h1v1h-1zM12 7h1v1h-1zM12 8h1v1h-1zM12 9h1v1h-1zM12 10h1v1h-1zM12 11h1v1h-1zM5 12h1v1h-1zM10 12h2v1h-2zM9 13h1v1h-1zM8 14h1v1h-1z"]],"Gold":[["#17191C","M4 4h8v1h-8zM3 5h1v1h-1zM12 5h1v1h-1zM2 6h1v1h-1zM13 6h1v1h-1zM1 7h1v1h-1zM14 7h1v1h-1zM0 8h1v1h-1zM15 8h1v1h-1zM0 9h1v1h-1zM15 9h1v1h-1zM0 10h1v1h-1zM15 10h1v1h-1zM0 11h1v1h-1zM15 11h1v1h-1zM1 12h14v1h-14z"],["#FCE48C","M4 5h8v1h-8zM3 6h2v1h-2zM7 6h6v1h-6zM2 7h12v1h-12z"],["#FFFFFF","M5 6h2v1h-2z"],["#F2C94C","M1 8h13v1h-13zM1 9h13v1h-13zM1 10h13v1h-13z"],["#B88A1B","M14 8h1v1h-1zM14 9h1v1h-1zM14 10h1v1h-1zM1 11h14v1h-14z"]],"Iron":[["#17191C","M4 4h8v1h-8zM3 5h1v1h-1zM12 5h1v1h-1zM2 6h1v1h-1zM13 6h1v1h-1zM1 7h1v1h-1zM14 7h1v1h-1zM0 8h1v1h-1zM15 8h1v1h-1zM0 9h1v1h-1zM15 9h1v1h-1zM0 10h1v1h-1zM15 10h1v1h-1zM0 11h1v1h-1zM15 11h1v1h-1zM1 12h14v1h-14z"],["#F0F0F0","M4 5h8v1h-8zM3 6h2v1h-2zM7 6h6v1h-6zM2 7h12v1h-12z"],["#FFFFFF","M5 6h2v1h-2z"],["#D8D8D8","M1 8h13v1h-13zM1 9h13v1h-13zM1 10h13v1h-13z"],["#9C9C9C","M14 8h1v1h-1zM14 9h1v1h-1zM14 10h1v1h-1zM1 11h14v1h-14z"]],"Redstone":[["#17191C","M9 1h2v1h-2zM3 2h4v1h-4zM8 2h1v1h-1zM11 2h1v1h-1zM2 3h1v1h-1zM7 3h1v1h-1zM12 3h1v1h-1zM2 4h1v1h-1zM7 4h1v1h-1zM12 4h1v1h-1zM2 5h1v1h-1zM7 5h2v1h-2zM11 5h1v1h-1zM2 6h1v1h-1zM9 6h2v1h-2zM3 7h3v1h-3zM10 7h3v1h-3zM4 8h2v1h-2zM13 8h1v1h-1zM3 9h1v1h-1zM6 9h1v1h-1zM13 9h1v1h-1zM2 10h1v1h-1zM7 10h2v1h-2zM13 10h1v1h-1zM2 11h1v1h-1zM7 11h2v1h-2zM13 11h1v1h-1zM3 12h1v1h-1zM6 12h1v1h-1zM9 12h4v1h-4zM4 13h2v1h-2z"],["#E0473F","M9 2h2v1h-2zM3 3h4v1h-4zM8 3h1v1h-1zM11 3h1v1h-1zM3 4h1v1h-1zM8 4h1v1h-1zM3 5h1v1h-1zM9 5h1v1h-1zM3 6h1v1h-1zM7 6h2v1h-2zM6 7h1v1h-1zM9 7h1v1h-1zM6 8h1v1h-1zM10 8h3v1h-3zM4 9h2v1h-2zM7 9h1v1h-1zM3 10h1v1h-1zM6 10h1v1h-1zM9 10h1v1h-1zM3 11h1v1h-1zM9 11h1v1h-1zM4 12h1v1h-1z"],["#B52A24","M9 3h2v1h-2zM4 4h2v1h-2zM9 4h2v1h-2zM4 5h2v1h-2zM6 6h1v1h-1zM7 7h2v1h-2zM7 8h3v1h-3zM9 9h3v1h-3zM4 10h2v1h-2zM10 10h2v1h-2zM4 11h2v1h-2z"],["#7A1814","M6 4h1v1h-1zM11 4h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM4 6h2v1h-2zM8 9h1v1h-1zM12 9h1v1h-1zM12 10h1v1h-1zM6 11h1v1h-1zM10 11h3v1h-3zM5 12h1v1h-1z"]],"Coal":[["#17191C","M7 1h4v1h-4zM4 2h3v1h-3zM11 2h1v1h-1zM3 3h1v1h-1zM12 3h1v1h-1zM2 4h1v1h-1zM13 4h1v1h-1zM2 5h1v1h-1zM14 5h1v1h-1zM1 6h1v1h-1zM14 6h1v1h-1zM1 7h1v1h-1zM14 7h1v1h-1zM1 8h1v1h-1zM14 8h1v1h-1zM1 9h1v1h-1zM14 9h1v1h-1zM2 10h1v1h-1zM14 10h1v1h-1zM2 11h1v1h-1zM13 11h1v1h-1zM3 12h1v1h-1zM12 12h1v1h-1zM3 13h1v1h-1zM11 13h1v1h-1zM4 14h7v1h-7z"],["#4A4A4A","M7 2h4v1h-4zM4 3h3v1h-3zM11 3h1v1h-1zM3 4h1v1h-1zM12 4h1v1h-1zM3 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM2 6h1v1h-1zM5 6h1v1h-1zM2 7h1v1h-1zM2 8h1v1h-1zM2 9h1v1h-1zM9 9h1v1h-1zM3 10h1v1h-1zM6 10h1v1h-1zM3 11h1v1h-1zM4 12h1v1h-1zM4 13h1v1h-1z"],["#2E2E2E","M7 3h4v1h-4zM4 4h8v1h-8zM4 5h6v1h-6zM11 5h2v1h-2zM3 6h2v1h-2zM6 6h7v1h-7zM3 7h10v1h-10zM3 8h10v1h-10zM3 9h6v1h-6zM10 9h3v1h-3zM4 10h2v1h-2zM7 10h6v1h-6zM4 11h8v1h-8zM5 12h6v1h-6z"],["#1A1A1A","M13 6h1v1h-1zM13 7h1v1h-1zM13 8h1v1h-1zM13 9h1v1h-1zM13 10h1v1h-1zM12 11h1v1h-1zM11 12h1v1h-1zM5 13h6v1h-6z"]],"DiamondSword":[["#17191C","M12 1h3v1h-3zM11 2h1v1h-1zM14 2h1v1h-1zM10 3h1v1h-1zM14 3h1v1h-1zM9 4h1v1h-1zM13 4h1v1h-1zM8 5h1v1h-1zM12 5h1v1h-1zM7 6h1v1h-1zM11 6h1v1h-1zM2 7h2v1h-2zM6 7h1v1h-1zM10 7h1v1h-1zM2 8h1v1h-1zM4 8h2v1h-2zM9 8h1v1h-1zM3 9h1v1h-1zM8 9h1v1h-1zM3 10h2v1h-2zM7 10h1v1h-1zM2 11h1v1h-1zM4 11h2v1h-2zM7 11h1v1h-1zM1 12h1v1h-1zM3 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM0 13h1v1h-1zM2 13h1v1h-1zM7 13h2v1h-2zM0 14h3v1h-3z"],["#A5F3EE","M12 2h2v1h-2zM11 3h2v1h-2zM10 4h2v1h-2zM9 5h2v1h-2zM8 6h2v1h-2zM7 7h2v1h-2zM6 8h2v1h-2zM5 9h2v1h-2z"],["#1E9B93","M13 3h1v1h-1zM12 4h1v1h-1zM11 5h1v1h-1zM10 6h1v1h-1zM9 7h1v1h-1zM8 8h1v1h-1zM7 9h1v1h-1zM6 10h1v1h-1z"],["#5E3C1C","M3 8h1v1h-1zM4 9h1v1h-1zM5 10h1v1h-1zM6 11h1v1h-1zM7 12h1v1h-1z"],["#8A5A2B","M3 11h1v1h-1zM2 12h1v1h-1zM1 13h1v1h-1z"]],"Pickaxe":[["#17191C","M4 1h7v1h-7zM2 2h2v1h-2zM11 2h2v1h-2zM1 3h1v1h-1zM13 3h1v1h-1zM1 4h3v1h-3zM5 4h5v1h-5zM14 4h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM14 5h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM15 6h1v1h-1zM7 7h1v1h-1zM9 7h1v1h-1zM12 7h1v1h-1zM15 7h1v1h-1zM6 8h1v1h-1zM8 8h1v1h-1zM13 8h1v1h-1zM15 8h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM13 9h2v1h-2zM4 10h1v1h-1zM6 10h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM2 12h1v1h-1zM4 12h1v1h-1zM1 13h1v1h-1zM3 13h1v1h-1zM1 14h2v1h-2z"],["#A5F3EE","M4 2h7v1h-7zM2 3h2v1h-2zM10 3h3v1h-3zM12 4h2v1h-2zM13 5h1v1h-1zM14 6h1v1h-1zM14 7h1v1h-1z"],["#52D9D0","M4 3h6v1h-6zM11 4h1v1h-1zM12 5h1v1h-1zM13 6h1v1h-1zM13 7h1v1h-1zM14 8h1v1h-1z"],["#5E3C1C","M10 4h1v1h-1z"],["#8A5A2B","M10 5h1v1h-1zM9 6h1v1h-1zM8 7h1v1h-1zM7 8h1v1h-1zM6 9h1v1h-1zM5 10h1v1h-1zM4 11h1v1h-1zM3 12h1v1h-1zM2 13h1v1h-1z"]],"Axe":[["#17191C","M6 1h3v1h-3zM5 2h1v1h-1zM9 2h1v1h-1zM11 2h2v1h-2zM4 3h1v1h-1zM10 3h1v1h-1zM13 3h1v1h-1zM4 4h1v1h-1zM9 4h1v1h-1zM12 4h1v1h-1zM4 5h1v1h-1zM8 5h1v1h-1zM11 5h1v1h-1zM5 6h1v1h-1zM7 6h1v1h-1zM10 6h1v1h-1zM6 7h1v1h-1zM9 7h1v1h-1zM5 8h1v1h-1zM8 8h1v1h-1zM4 9h1v1h-1zM7 9h1v1h-1zM3 10h1v1h-1zM6 10h1v1h-1zM2 11h1v1h-1zM5 11h1v1h-1zM1 12h1v1h-1zM4 12h1v1h-1zM1 13h3v1h-3z"],["#F0F0F0","M6 2h3v1h-3zM5 3h3v1h-3zM5 4h2v1h-2zM5 5h1v1h-1z"],["#9C9C9C","M8 3h2v1h-2zM7 4h2v1h-2zM6 5h2v1h-2zM6 6h1v1h-1z"],["#8A5A2B","M11 3h2v1h-2zM10 4h2v1h-2zM9 5h2v1h-2zM8 6h2v1h-2zM7 7h2v1h-2zM6 8h2v1h-2zM5 9h2v1h-2zM4 10h2v1h-2zM3 11h2v1h-2zM2 12h2v1h-2z"]],"Shovel":[["#17191C","M10 1h3v1h-3zM9 2h1v1h-1zM13 2h1v1h-1zM9 3h1v1h-1zM14 3h1v1h-1zM8 4h1v1h-1zM14 4h1v1h-1zM9 5h1v1h-1zM13 5h1v1h-1zM8 6h1v1h-1zM10 6h3v1h-3zM7 7h1v1h-1zM9 7h1v1h-1zM6 8h1v1h-1zM8 8h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM2 12h1v1h-1zM4 12h1v1h-1zM1 13h1v1h-1zM3 13h1v1h-1zM0 14h1v1h-1zM2 14h1v1h-1zM1 15h1v1h-1z"],["#F0F0F0","M10 2h3v1h-3zM10 3h2v1h-2zM13 3h1v1h-1zM9 4h3v1h-3zM13 4h1v1h-1zM10 5h1v1h-1zM12 5h1v1h-1z"],["#9C9C9C","M12 3h1v1h-1zM12 4h1v1h-1zM11 5h1v1h-1z"],["#8A5A2B","M9 6h1v1h-1zM7 8h1v1h-1zM5 10h1v1h-1zM3 12h1v1h-1zM1 14h1v1h-1z"],["#5E3C1C","M8 7h1v1h-1zM6 9h1v1h-1zM4 11h1v1h-1zM2 13h1v1h-1z"]],"Apple":[["#17191C","M8 1h2v1h-2zM7 2h1v1h-1zM9 2h3v1h-3zM7 3h1v1h-1zM11 3h1v1h-1zM4 4h4v1h-4zM9 4h3v1h-3zM3 5h1v1h-1zM12 5h1v1h-1zM2 6h1v1h-1zM13 6h1v1h-1zM1 7h1v1h-1zM14 7h1v1h-1zM1 8h1v1h-1zM14 8h1v1h-1zM1 9h1v1h-1zM14 9h1v1h-1zM1 10h1v1h-1zM14 10h1v1h-1zM1 11h1v1h-1zM14 11h1v1h-1zM2 12h1v1h-1zM13 12h1v1h-1zM3 13h1v1h-1zM12 13h1v1h-1zM4 14h2v1h-2zM10 14h2v1h-2zM6 15h4v1h-4z"],["#5E3C1C","M8 2h1v1h-1zM8 3h1v1h-1zM8 4h1v1h-1z"],["#5D9B3D","M9 3h2v1h-2z"],["#FF9C94","M4 5h2v1h-2zM10 5h2v1h-2zM3 6h1v1h-1zM12 6h1v1h-1zM2 7h1v1h-1zM13 7h1v1h-1zM2 8h1v1h-1zM2 9h1v1h-1zM2 10h1v1h-1zM2 11h1v1h-1zM3 12h1v1h-1zM4 13h1v1h-1zM6 14h1v1h-1z"],["#E0473F","M6 5h4v1h-4zM4 6h1v1h-1zM6 6h6v1h-6zM3 7h1v1h-1zM5 7h8v1h-8zM3 8h1v1h-1zM5 8h8v1h-8zM3 9h10v1h-10zM3 10h10v1h-10zM3 11h10v1h-10zM4 12h8v1h-8zM6 13h4v1h-4z"],["#FFFFFF","M5 6h1v1h-1zM4 7h1v1h-1zM4 8h1v1h-1z"],["#9E1F1A","M13 8h1v1h-1zM13 9h1v1h-1zM13 10h1v1h-1zM13 11h1v1h-1zM12 12h1v1h-1zM5 13h1v1h-1zM10 13h2v1h-2zM7 14h3v1h-3z"]],"Bread":[["#17191C","M5 4h6v1h-6zM3 5h2v1h-2zM11 5h2v1h-2zM2 6h1v1h-1zM13 6h1v1h-1zM1 7h1v1h-1zM14 7h1v1h-1zM0 8h1v1h-1zM15 8h1v1h-1zM0 9h1v1h-1zM15 9h1v1h-1zM1 10h1v1h-1zM14 10h1v1h-1zM2 11h1v1h-1zM13 11h1v1h-1zM3 12h2v1h-2zM11 12h2v1h-2zM5 13h6v1h-6z"],["#EDE1B4","M5 5h6v1h-6zM3 6h2v1h-2zM11 6h2v1h-2zM2 7h1v1h-1zM13 7h1v1h-1zM1 8h1v1h-1zM14 8h1v1h-1zM1 9h1v1h-1zM2 10h1v1h-1zM3 11h1v1h-1zM5 12h1v1h-1z"],["#AA7843","M5 6h6v1h-6zM3 7h2v1h-2zM6 7h2v1h-2zM9 7h2v1h-2zM12 7h1v1h-1zM2 8h4v1h-4zM7 8h2v1h-2zM10 8h2v1h-2zM13 8h1v1h-1zM2 9h12v1h-12zM3 10h10v1h-10zM5 11h6v1h-6z"],["#8A5A2B","M5 7h1v1h-1zM8 7h1v1h-1zM11 7h1v1h-1zM6 8h1v1h-1zM9 8h1v1h-1zM12 8h1v1h-1zM14 9h1v1h-1zM13 10h1v1h-1zM4 11h1v1h-1zM11 11h2v1h-2zM6 12h5v1h-5z"]],"Torch":[["#17191C","M6 1h4v1h-4zM5 2h1v1h-1zM10 2h1v1h-1zM5 3h1v1h-1zM10 3h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM6 6h1v1h-1zM9 6h1v1h-1zM6 7h1v1h-1zM9 7h1v1h-1zM6 8h1v1h-1zM9 8h1v1h-1zM6 9h1v1h-1zM9 9h1v1h-1zM6 10h1v1h-1zM9 10h1v1h-1zM6 11h1v1h-1zM9 11h1v1h-1zM6 12h1v1h-1zM9 12h1v1h-1zM6 13h4v1h-4z"],["#FCE48C","M6 2h4v1h-4zM6 3h1v1h-1zM9 3h1v1h-1z"],["#E8772E","M7 3h2v1h-2zM7 4h2v1h-2z"],["#8A5A2B","M7 5h2v1h-2zM7 6h1v1h-1zM7 7h1v1h-1zM7 8h1v1h-1zM7 9h1v1h-1zM7 10h1v1h-1zM7 11h1v1h-1zM7 12h1v1h-1z"],["#5E3C1C","M8 6h1v1h-1zM8 7h1v1h-1zM8 8h1v1h-1zM8 9h1v1h-1zM8 10h1v1h-1zM8 11h1v1h-1zM8 12h1v1h-1z"]],"Chest":[["#17191C","M1 2h14v1h-14zM1 3h1v1h-1zM14 3h1v1h-1zM1 4h1v1h-1zM14 4h1v1h-1zM1 5h1v1h-1zM14 5h1v1h-1zM1 6h1v1h-1zM14 6h1v1h-1zM1 7h6v1h-6zM9 7h6v1h-6zM1 8h1v1h-1zM14 8h1v1h-1zM1 9h1v1h-1zM7 9h2v1h-2zM14 9h1v1h-1zM1 10h1v1h-1zM14 10h1v1h-1zM1 11h1v1h-1zM14 11h1v1h-1zM1 12h1v1h-1zM14 12h1v1h-1zM1 13h1v1h-1zM14 13h1v1h-1zM1 14h14v1h-14z"],["#AA7843","M2 3h12v1h-12z"],["#8A5A2B","M2 4h12v1h-12zM2 5h12v1h-12zM2 8h5v1h-5zM9 8h5v1h-5zM2 9h5v1h-5zM9 9h5v1h-5zM2 10h12v1h-12zM2 11h12v1h-12zM2 12h12v1h-12z"],["#5E3C1C","M2 6h12v1h-12zM2 13h12v1h-12z"],["#F2C94C","M7 7h2v1h-2zM7 8h2v1h-2z"]],"Book":[["#17191C","M3 1h10v1h-10zM2 2h1v1h-1zM13 2h1v1h-1zM2 3h1v1h-1zM13 3h1v1h-1zM2 4h1v1h-1zM13 4h1v1h-1zM2 5h1v1h-1zM13 5h1v1h-1zM2 6h1v1h-1zM13 6h1v1h-1zM2 7h1v1h-1zM13 7h1v1h-1zM2 8h1v1h-1zM13 8h1v1h-1zM2 9h1v1h-1zM13 9h1v1h-1zM2 10h1v1h-1zM13 10h1v1h-1zM2 11h1v1h-1zM13 11h1v1h-1zM2 12h1v1h-1zM13 12h1v1h-1zM3 13h10v1h-10z"],["#9A6BD6","M3 2h9v1h-9zM3 3h1v1h-1zM10 3h2v1h-2zM3 4h1v1h-1zM5 4h7v1h-7zM3 5h3v1h-3zM10 5h2v1h-2zM3 6h3v1h-3zM10 6h2v1h-2zM3 7h3v1h-3zM10 7h2v1h-2zM3 8h9v1h-9zM3 9h9v1h-9zM3 10h9v1h-9zM3 11h9v1h-9z"],["#EDE1B4","M12 2h1v1h-1zM12 3h1v1h-1zM12 4h1v1h-1zM12 5h1v1h-1zM12 6h1v1h-1zM12 7h1v1h-1zM12 8h1v1h-1zM12 9h1v1h-1zM12 10h1v1h-1zM12 11h1v1h-1zM12 12h1v1h-1z"],["#BE9BEC","M4 3h6v1h-6zM4 4h1v1h-1z"],["#F2C94C","M6 5h4v1h-4zM6 6h1v1h-1zM9 6h1v1h-1zM6 7h4v1h-4z"],["#FCE48C","M7 6h2v1h-2z"],["#6A44A0","M3 12h9v1h-9z"]],"Potion":[["#17191C","M6 1h4v1h-4zM6 2h1v1h-1zM9 2h1v1h-1zM7 3h2v1h-2zM6 4h1v1h-1zM9 4h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM5 6h1v1h-1zM10 6h1v1h-1zM4 7h1v1h-1zM11 7h1v1h-1zM3 8h1v1h-1zM12 8h1v1h-1zM3 9h1v1h-1zM12 9h1v1h-1zM3 10h1v1h-1zM12 10h1v1h-1zM3 11h1v1h-1zM12 11h1v1h-1zM3 12h1v1h-1zM12 12h1v1h-1zM4 13h1v1h-1zM11 13h1v1h-1zM5 14h6v1h-6z"],["#8A5A2B","M7 2h2v1h-2z"],["#FFFFFF","M7 4h2v1h-2zM7 5h2v1h-2zM6 6h4v1h-4zM5 7h1v1h-1zM10 7h1v1h-1zM4 8h1v1h-1zM11 8h1v1h-1zM7 9h1v1h-1zM6 10h1v1h-1z"],["currentColor","M6 7h4v1h-4zM5 8h6v1h-6zM4 9h3v1h-3zM8 9h4v1h-4zM4 10h2v1h-2zM7 10h5v1h-5zM4 11h8v1h-8zM4 12h8v1h-8zM5 13h6v1h-6z"]],"Crafting":[["#5E3C1C","M2 2h13v1h-13zM2 3h1v1h-1zM6 3h1v1h-1zM10 3h1v1h-1zM14 3h1v1h-1zM2 4h1v1h-1zM6 4h1v1h-1zM10 4h1v1h-1zM14 4h1v1h-1zM2 5h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM14 5h1v1h-1zM2 6h13v1h-13zM2 7h1v1h-1zM6 7h1v1h-1zM10 7h1v1h-1zM14 7h1v1h-1zM2 8h1v1h-1zM6 8h1v1h-1zM10 8h1v1h-1zM14 8h1v1h-1zM2 9h1v1h-1zM6 9h1v1h-1zM10 9h1v1h-1zM14 9h1v1h-1zM2 10h13v1h-13zM2 11h1v1h-1zM6 11h1v1h-1zM10 11h1v1h-1zM14 11h1v1h-1zM2 12h1v1h-1zM6 12h1v1h-1zM10 12h1v1h-1zM14 12h1v1h-1zM2 13h1v1h-1zM6 13h1v1h-1zM10 13h1v1h-1zM14 13h1v1h-1zM2 14h13v1h-13z"],["#AA7843","M3 3h3v1h-3zM7 3h3v1h-3zM11 3h3v1h-3zM3 4h1v1h-1zM5 4h1v1h-1zM7 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM13 4h1v1h-1zM3 5h3v1h-3zM7 5h3v1h-3zM11 5h3v1h-3zM3 7h3v1h-3zM7 7h1v1h-1zM9 7h1v1h-1zM11 7h3v1h-3zM3 8h3v1h-3zM7 8h1v1h-1zM9 8h1v1h-1zM11 8h3v1h-3zM3 9h3v1h-3zM7 9h1v1h-1zM9 9h1v1h-1zM11 9h3v1h-3zM3 11h3v1h-3zM7 11h1v1h-1zM9 11h1v1h-1zM11 11h3v1h-3zM3 12h3v1h-3zM7 12h1v1h-1zM9 12h1v1h-1zM11 12h3v1h-3zM3 13h3v1h-3zM7 13h1v1h-1zM9 13h1v1h-1zM11 13h3v1h-3z"],["#52D9D0","M4 4h1v1h-1zM8 4h1v1h-1zM12 4h1v1h-1z"],["#A8955C","M8 7h1v1h-1zM8 8h1v1h-1zM8 9h1v1h-1zM8 11h1v1h-1zM8 12h1v1h-1zM8 13h1v1h-1z"]],"Inventory":[["#17191C","M6 1h4v1h-4zM5 2h1v1h-1zM10 2h1v1h-1zM5 3h1v1h-1zM10 3h1v1h-1zM3 4h10v1h-10zM2 5h1v1h-1zM13 5h1v1h-1zM2 6h1v1h-1zM13 6h1v1h-1zM2 7h1v1h-1zM13 7h1v1h-1zM2 8h5v1h-5zM9 8h5v1h-5zM2 9h1v1h-1zM13 9h1v1h-1zM2 10h1v1h-1zM13 10h1v1h-1zM2 11h1v1h-1zM13 11h1v1h-1zM2 12h1v1h-1zM13 12h1v1h-1zM2 13h1v1h-1zM13 13h1v1h-1zM3 14h10v1h-10z"],["#5E3C1C","M6 2h4v1h-4zM6 3h1v1h-1zM9 3h1v1h-1zM3 13h10v1h-10z"],["#AA7843","M3 5h10v1h-10z"],["#8A5A2B","M3 6h10v1h-10zM3 7h10v1h-10zM3 9h4v1h-4zM9 9h4v1h-4zM3 10h10v1h-10zM3 11h10v1h-10zM3 12h10v1h-10z"],["#F2C94C","M7 8h2v1h-2zM7 9h2v1h-2z"]],"Quest":[["#17191C","M2 1h12v1h-12zM1 2h1v1h-1zM14 2h1v1h-1zM1 3h14v1h-14zM2 4h1v1h-1zM13 4h1v1h-1zM2 5h1v1h-1zM13 5h1v1h-1zM2 6h1v1h-1zM13 6h1v1h-1zM2 7h1v1h-1zM13 7h1v1h-1zM2 8h1v1h-1zM13 8h1v1h-1zM2 9h1v1h-1zM13 9h1v1h-1zM2 10h1v1h-1zM13 10h1v1h-1zM2 11h1v1h-1zM13 11h1v1h-1zM2 12h1v1h-1zM13 12h1v1h-1zM1 13h14v1h-14zM1 14h1v1h-1zM14 14h1v1h-1zM2 15h12v1h-12z"],["#A8955C","M2 2h12v1h-12zM2 14h12v1h-12z"],["#D8C78E","M3 4h10v1h-10zM3 5h1v1h-1zM12 5h1v1h-1zM3 6h10v1h-10zM3 7h1v1h-1zM10 7h3v1h-3zM3 8h10v1h-10zM3 9h1v1h-1zM12 9h1v1h-1zM3 10h10v1h-10zM3 11h1v1h-1zM9 11h4v1h-4zM3 12h10v1h-10z"],["#5E3C1C","M4 5h8v1h-8zM4 7h6v1h-6zM4 9h8v1h-8zM4 11h5v1h-5z"]],"Achievement":[["#17191C","M3 1h10v1h-10zM1 2h3v1h-3zM12 2h3v1h-3zM1 3h1v1h-1zM3 3h1v1h-1zM12 3h1v1h-1zM14 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM1 5h3v1h-3zM12 5h3v1h-3zM3 6h1v1h-1zM12 6h1v1h-1zM4 7h1v1h-1zM11 7h1v1h-1zM5 8h1v1h-1zM10 8h1v1h-1zM6 9h1v1h-1zM9 9h1v1h-1zM6 10h1v1h-1zM9 10h1v1h-1zM5 11h1v1h-1zM10 11h1v1h-1zM4 12h8v1h-8zM4 13h1v1h-1zM11 13h1v1h-1zM4 14h8v1h-8z"],["#FCE48C","M4 2h1v1h-1zM4 3h1v1h-1zM4 4h1v1h-1zM4 5h1v1h-1zM4 6h1v1h-1z"],["#F2C94C","M5 2h6v1h-6zM2 3h1v1h-1zM5 3h6v1h-6zM13 3h1v1h-1zM2 4h1v1h-1zM5 4h6v1h-6zM13 4h1v1h-1zM5 5h6v1h-6zM5 6h6v1h-6zM5 7h6v1h-6zM6 8h4v1h-4zM7 10h2v1h-2z"],["#B88A1B","M11 2h1v1h-1zM11 3h1v1h-1zM11 4h1v1h-1zM11 5h1v1h-1zM11 6h1v1h-1zM7 9h2v1h-2zM6 11h4v1h-4z"],["#8A5A2B","M5 13h6v1h-6z"]],"GrassBlock":[["#17191C","M6 0h4v1h-4zM4 1h2v1h-2zM10 1h2v1h-2zM2 2h2v1h-2zM12 2h2v1h-2zM0 3h2v1h-2zM14 3h2v1h-2zM0 4h1v1h-1zM3 4h2v1h-2zM11 4h2v1h-2zM15 4h1v1h-1zM0 5h1v1h-1zM5 5h2v1h-2zM9 5h2v1h-2zM15 5h1v1h-1zM0 6h1v1h-1zM7 6h2v1h-2zM15 6h1v1h-1zM0 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM15 8h1v1h-1zM0 9h1v1h-1zM15 9h1v1h-1zM0 10h1v1h-1zM15 10h1v1h-1zM0 11h1v1h-1zM15 11h1v1h-1zM0 12h2v1h-2zM14 12h2v1h-2zM2 13h2v1h-2zM12 13h2v1h-2zM4 14h2v1h-2zM10 14h2v1h-2zM6 15h4v1h-4z"],["#5D9B3D","M6 1h4v1h-4zM4 2h2v1h-2zM7 2h5v1h-5zM2 3h7v1h-7zM10 3h4v1h-4zM1 4h2v1h-2zM5 4h6v1h-6zM1 5h4v1h-4zM7 5h2v1h-2zM1 6h6v1h-6zM1 7h1v1h-1zM3 7h2v1h-2zM6 7h2v1h-2zM3 8h1v1h-1z"],["#7EBE55","M6 2h1v1h-1zM9 3h1v1h-1z"],["#356B28","M13 4h2v1h-2zM11 5h4v1h-4zM9 6h6v1h-6zM8 7h2v1h-2zM11 7h2v1h-2zM14 7h1v1h-1zM10 8h1v1h-1z"],["#79553A","M2 7h1v1h-1zM5 7h1v1h-1zM1 8h2v1h-2zM4 8h4v1h-4zM1 9h7v1h-7zM1 10h4v1h-4zM6 10h2v1h-2zM1 11h7v1h-7zM2 12h6v1h-6zM4 13h4v1h-4zM6 14h2v1h-2z"],["#553A27","M10 7h1v1h-1zM13 7h1v1h-1zM8 8h2v1h-2zM11 8h4v1h-4zM8 9h7v1h-7zM5 10h1v1h-1zM8 10h5v1h-5zM13 10h1v1h-1zM14 10h1v1h-1zM8 11h7v1h-7zM8 12h6v1h-6zM8 13h4v1h-4zM8 14h2v1h-2z"]],"World":[["#17191C","M6 0h4v1h-4zM4 1h2v1h-2zM10 1h2v1h-2zM2 2h2v1h-2zM12 2h2v1h-2zM0 3h2v1h-2zM14 3h2v1h-2zM0 4h1v1h-1zM3 4h2v1h-2zM11 4h2v1h-2zM15 4h1v1h-1zM0 5h1v1h-1zM5 5h2v1h-2zM9 5h2v1h-2zM15 5h1v1h-1zM0 6h1v1h-1zM7 6h2v1h-2zM15 6h1v1h-1zM0 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM15 8h1v1h-1zM0 9h1v1h-1zM15 9h1v1h-1zM0 10h1v1h-1zM15 10h1v1h-1zM0 11h1v1h-1zM15 11h1v1h-1zM0 12h2v1h-2zM14 12h2v1h-2zM2 13h2v1h-2zM12 13h2v1h-2zM4 14h2v1h-2zM10 14h2v1h-2zM6 15h4v1h-4z"],["#5D9B3D","M6 1h4v1h-4zM4 2h2v1h-2zM7 2h5v1h-5zM2 3h7v1h-7zM10 3h4v1h-4zM1 4h2v1h-2zM5 4h6v1h-6zM1 5h4v1h-4zM7 5h2v1h-2zM1 6h6v1h-6zM1 7h1v1h-1zM3 7h2v1h-2zM6 7h2v1h-2zM3 8h1v1h-1z"],["#7EBE55","M6 2h1v1h-1zM9 3h1v1h-1z"],["#356B28","M13 4h2v1h-2zM11 5h4v1h-4zM9 6h6v1h-6zM8 7h2v1h-2zM11 7h2v1h-2zM14 7h1v1h-1zM10 8h1v1h-1z"],["#79553A","M2 7h1v1h-1zM5 7h1v1h-1zM1 8h2v1h-2zM4 8h4v1h-4zM1 9h7v1h-7zM1 10h4v1h-4zM6 10h2v1h-2zM1 11h7v1h-7zM2 12h6v1h-6zM4 13h4v1h-4zM6 14h2v1h-2z"],["#553A27","M10 7h1v1h-1zM13 7h1v1h-1zM8 8h2v1h-2zM11 8h4v1h-4zM8 9h7v1h-7zM5 10h1v1h-1zM8 10h5v1h-5zM13 10h1v1h-1zM14 10h1v1h-1zM8 11h7v1h-7zM8 12h6v1h-6zM8 13h4v1h-4zM8 14h2v1h-2z"]],"Player":[["#17191C","M2 1h12v1h-12zM2 2h1v1h-1zM13 2h1v1h-1zM2 3h1v1h-1zM13 3h1v1h-1zM2 4h1v1h-1zM13 4h1v1h-1zM2 5h1v1h-1zM13 5h1v1h-1zM2 6h1v1h-1zM13 6h1v1h-1zM2 7h1v1h-1zM13 7h1v1h-1zM2 8h1v1h-1zM13 8h1v1h-1zM2 9h1v1h-1zM13 9h1v1h-1zM2 10h1v1h-1zM13 10h1v1h-1zM2 11h12v1h-12zM1 12h1v1h-1zM14 12h1v1h-1zM1 13h1v1h-1zM14 13h1v1h-1zM1 14h1v1h-1zM14 14h1v1h-1zM1 15h14v1h-14z"],["#553A27","M3 2h10v1h-10zM3 3h10v1h-10zM3 4h1v1h-1zM12 4h1v1h-1zM6 9h4v1h-4z"],["#C8936A","M4 4h8v1h-8zM3 5h10v1h-10zM3 6h1v1h-1zM6 6h4v1h-4zM12 6h1v1h-1zM3 7h1v1h-1zM6 7h4v1h-4zM12 7h1v1h-1zM3 8h4v1h-4zM9 8h4v1h-4zM3 9h3v1h-3zM10 9h3v1h-3zM3 10h10v1h-10z"],["#FFFFFF","M4 6h2v1h-2zM10 6h2v1h-2zM5 7h1v1h-1zM10 7h1v1h-1z"],["#24568A","M4 7h1v1h-1zM11 7h1v1h-1z"],["#A06F4A","M7 8h2v1h-2z"],["#5D9B3D","M2 12h10v1h-10zM2 13h10v1h-10zM2 14h10v1h-10z"],["#356B28","M12 12h2v1h-2zM12 13h2v1h-2zM12 14h2v1h-2z"]],"Coin":[["#17191C","M5 1h6v1h-6zM3 2h2v1h-2zM11 2h2v1h-2zM2 3h1v1h-1zM13 3h1v1h-1zM2 4h1v1h-1zM13 4h1v1h-1zM1 5h1v1h-1zM14 5h1v1h-1zM1 6h1v1h-1zM14 6h1v1h-1zM1 7h1v1h-1zM14 7h1v1h-1zM1 8h1v1h-1zM14 8h1v1h-1zM1 9h1v1h-1zM14 9h1v1h-1zM1 10h1v1h-1zM14 10h1v1h-1zM2 11h1v1h-1zM13 11h1v1h-1zM2 12h1v1h-1zM13 12h1v1h-1zM3 13h2v1h-2zM11 13h2v1h-2zM5 14h6v1h-6z"],["#FCE48C","M5 2h6v1h-6zM3 3h2v1h-2zM11 3h2v1h-2zM3 4h1v1h-1zM2 5h1v1h-1zM13 5h1v1h-1zM2 6h1v1h-1zM2 7h1v1h-1zM2 8h1v1h-1zM2 9h1v1h-1zM2 10h1v1h-1zM3 11h1v1h-1zM3 12h1v1h-1zM5 13h1v1h-1z"],["#F2C94C","M5 3h6v1h-6zM4 4h1v1h-1zM6 4h6v1h-6zM3 5h1v1h-1zM5 5h1v1h-1zM10 5h3v1h-3zM3 6h2v1h-2zM6 6h4v1h-4zM11 6h2v1h-2zM3 7h2v1h-2zM6 7h4v1h-4zM11 7h2v1h-2zM3 8h2v1h-2zM6 8h4v1h-4zM11 8h2v1h-2zM3 9h2v1h-2zM6 9h4v1h-4zM11 9h2v1h-2zM3 10h3v1h-3zM10 10h3v1h-3zM4 11h8v1h-8zM5 12h6v1h-6z"],["#FFFFFF","M5 4h1v1h-1zM4 5h1v1h-1z"],["#B88A1B","M12 4h1v1h-1zM6 5h4v1h-4zM5 6h1v1h-1zM10 6h1v1h-1zM13 6h1v1h-1zM5 7h1v1h-1zM10 7h1v1h-1zM13 7h1v1h-1zM5 8h1v1h-1zM10 8h1v1h-1zM13 8h1v1h-1zM5 9h1v1h-1zM10 9h1v1h-1zM13 9h1v1h-1zM6 10h4v1h-4zM13 10h1v1h-1zM12 11h1v1h-1zM4 12h1v1h-1zM11 12h2v1h-2zM6 13h5v1h-5z"]],"Compass":[["#17191C","M5 1h6v1h-6zM3 2h2v1h-2zM11 2h2v1h-2zM2 3h1v1h-1zM13 3h1v1h-1zM2 4h1v1h-1zM13 4h1v1h-1zM1 5h1v1h-1zM14 5h1v1h-1zM1 6h1v1h-1zM14 6h1v1h-1zM1 7h1v1h-1zM14 7h1v1h-1zM1 8h1v1h-1zM14 8h1v1h-1zM1 9h1v1h-1zM14 9h1v1h-1zM1 10h1v1h-1zM14 10h1v1h-1zM2 11h1v1h-1zM13 11h1v1h-1zM2 12h1v1h-1zM13 12h1v1h-1zM3 13h2v1h-2zM11 13h2v1h-2zM5 14h6v1h-6z"],["#9C9C9C","M5 2h6v1h-6zM3 3h2v1h-2zM11 3h2v1h-2zM3 4h1v1h-1zM12 4h1v1h-1zM2 5h1v1h-1zM13 5h1v1h-1zM2 6h1v1h-1zM13 6h1v1h-1zM2 7h1v1h-1zM13 7h1v1h-1zM2 8h1v1h-1zM13 8h1v1h-1zM2 9h1v1h-1zM13 9h1v1h-1zM2 10h1v1h-1zM13 10h1v1h-1zM3 11h1v1h-1zM12 11h1v1h-1zM3 12h2v1h-2zM11 12h2v1h-2zM5 13h6v1h-6z"],["#D8D8D8","M5 3h6v1h-6zM4 4h5v1h-5zM10 4h2v1h-2zM3 5h6v1h-6zM10 5h3v1h-3zM3 6h5v1h-5zM9 6h4v1h-4zM3 7h5v1h-5zM9 7h4v1h-4zM3 8h4v1h-4zM8 8h5v1h-5zM3 9h4v1h-4zM8 9h5v1h-5zM3 10h3v1h-3zM7 10h6v1h-6zM4 11h2v1h-2zM7 11h5v1h-5zM5 12h6v1h-6z"],["#B52A24","M9 4h1v1h-1zM9 5h1v1h-1zM8 6h1v1h-1zM8 7h1v1h-1z"],["#414141","M7 8h1v1h-1zM7 9h1v1h-1zM6 10h1v1h-1zM6 11h1v1h-1z"]],"Sun":[["#F2C94C","M7 1h2v1h-2zM2 2h1v1h-1zM7 2h2v1h-2zM13 2h1v1h-1zM3 3h1v1h-1zM12 3h1v1h-1zM6 5h4v1h-4zM5 6h2v1h-2zM8 6h3v1h-3zM1 7h2v1h-2zM5 7h1v1h-1zM7 7h4v1h-4zM13 7h2v1h-2zM1 8h2v1h-2zM5 8h6v1h-6zM13 8h2v1h-2zM5 9h6v1h-6zM6 10h4v1h-4zM3 12h1v1h-1zM12 12h1v1h-1zM2 13h1v1h-1zM7 13h2v1h-2zM13 13h1v1h-1zM7 14h2v1h-2z"],["#B88A1B","M6 4h4v1h-4zM5 5h1v1h-1zM10 5h1v1h-1zM4 6h1v1h-1zM11 6h1v1h-1zM4 7h1v1h-1zM11 7h1v1h-1zM4 8h1v1h-1zM11 8h1v1h-1zM4 9h1v1h-1zM11 9h1v1h-1zM5 10h1v1h-1zM10 10h1v1h-1zM6 11h4v1h-4z"],["#FFFFFF","M7 6h1v1h-1zM6 7h1v1h-1z"]],"Moon":[["#17191C","M5 2h6v1h-6zM4 3h1v1h-1zM11 3h1v1h-1zM3 4h1v1h-1zM12 4h1v1h-1zM2 5h1v1h-1zM13 5h1v1h-1zM2 6h1v1h-1zM13 6h1v1h-1zM2 7h1v1h-1zM13 7h1v1h-1zM2 8h1v1h-1zM13 8h1v1h-1zM2 9h1v1h-1zM13 9h1v1h-1zM2 10h1v1h-1zM13 10h1v1h-1zM3 11h1v1h-1zM12 11h1v1h-1zM4 12h1v1h-1zM11 12h1v1h-1zM5 13h6v1h-6z"],["#EDE1B4","M5 3h6v1h-6zM4 4h2v1h-2zM7 4h5v1h-5zM3 5h2v1h-2zM7 5h6v1h-6zM3 6h7v1h-7zM11 6h2v1h-2zM3 7h6v1h-6zM11 7h2v1h-2zM3 8h1v1h-1zM5 8h8v1h-8zM3 9h10v1h-10zM3 10h4v1h-4zM9 10h4v1h-4zM4 11h3v1h-3zM9 11h3v1h-3zM5 12h6v1h-6z"],["#D8D8D8","M6 4h1v1h-1zM5 5h2v1h-2zM10 6h1v1h-1zM9 7h2v1h-2zM4 8h1v1h-1zM7 10h2v1h-2zM7 11h2v1h-2z"]],"Stone":[["#17191C","M6 0h4v1h-4zM4 1h2v1h-2zM10 1h2v1h-2zM2 2h2v1h-2zM12 2h2v1h-2zM0 3h2v1h-2zM14 3h2v1h-2zM0 4h1v1h-1zM3 4h2v1h-2zM11 4h2v1h-2zM15 4h1v1h-1zM0 5h1v1h-1zM5 5h2v1h-2zM9 5h2v1h-2zM15 5h1v1h-1zM0 6h1v1h-1zM7 6h2v1h-2zM15 6h1v1h-1zM0 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM15 8h1v1h-1zM0 9h1v1h-1zM15 9h1v1h-1zM0 10h1v1h-1zM15 10h1v1h-1zM0 11h1v1h-1zM15 11h1v1h-1zM0 12h2v1h-2zM14 12h2v1h-2zM2 13h2v1h-2zM12 13h2v1h-2zM4 14h2v1h-2zM10 14h2v1h-2zM6 15h4v1h-4z"],["#959595","M6 1h4v1h-4zM4 2h2v1h-2zM7 2h5v1h-5zM2 3h7v1h-7zM10 3h4v1h-4zM5 4h6v1h-6zM7 5h2v1h-2zM2 7h1v1h-1zM6 7h1v1h-1zM5 8h1v1h-1zM1 9h1v1h-1zM4 10h1v1h-1zM7 11h1v1h-1zM5 13h1v1h-1z"],["#737373","M6 2h1v1h-1zM9 3h1v1h-1zM1 4h2v1h-2zM1 5h4v1h-4zM1 6h6v1h-6zM1 7h1v1h-1zM3 7h3v1h-3zM7 7h1v1h-1zM10 7h1v1h-1zM1 8h4v1h-4zM6 8h2v1h-2zM12 8h1v1h-1zM2 9h6v1h-6zM9 9h1v1h-1zM1 10h3v1h-3zM5 10h3v1h-3zM13 10h1v1h-1zM1 11h6v1h-6zM10 11h1v1h-1zM2 12h6v1h-6zM4 13h1v1h-1zM6 13h2v1h-2zM11 13h1v1h-1zM6 14h2v1h-2z"],["#414141","M13 4h2v1h-2zM11 5h4v1h-4zM9 6h6v1h-6zM8 7h2v1h-2zM11 7h4v1h-4zM8 8h4v1h-4zM13 8h2v1h-2zM8 9h1v1h-1zM10 9h5v1h-5zM8 10h5v1h-5zM14 10h1v1h-1zM8 11h2v1h-2zM11 11h4v1h-4zM8 12h6v1h-6zM8 13h3v1h-3zM8 14h2v1h-2z"]],"Dirt":[["#17191C","M6 0h4v1h-4zM4 1h2v1h-2zM10 1h2v1h-2zM2 2h2v1h-2zM12 2h2v1h-2zM0 3h2v1h-2zM14 3h2v1h-2zM0 4h1v1h-1zM3 4h2v1h-2zM11 4h2v1h-2zM15 4h1v1h-1zM0 5h1v1h-1zM5 5h2v1h-2zM9 5h2v1h-2zM15 5h1v1h-1zM0 6h1v1h-1zM7 6h2v1h-2zM15 6h1v1h-1zM0 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM15 8h1v1h-1zM0 9h1v1h-1zM15 9h1v1h-1zM0 10h1v1h-1zM15 10h1v1h-1zM0 11h1v1h-1zM15 11h1v1h-1zM0 12h2v1h-2zM14 12h2v1h-2zM2 13h2v1h-2zM12 13h2v1h-2zM4 14h2v1h-2zM10 14h2v1h-2zM6 15h4v1h-4z"],["#98704F","M6 1h4v1h-4zM4 2h2v1h-2zM7 2h5v1h-5zM2 3h7v1h-7zM10 3h4v1h-4zM5 4h6v1h-6zM7 5h2v1h-2z"],["#553A27","M6 2h1v1h-1zM9 3h1v1h-1zM13 4h2v1h-2zM11 5h4v1h-4zM9 6h6v1h-6zM2 7h1v1h-1zM6 7h1v1h-1zM8 7h2v1h-2zM11 7h4v1h-4zM5 8h1v1h-1zM8 8h4v1h-4zM13 8h2v1h-2zM1 9h1v1h-1zM8 9h1v1h-1zM10 9h5v1h-5zM4 10h1v1h-1zM8 10h5v1h-5zM14 10h1v1h-1zM7 11h1v1h-1zM8 11h2v1h-2zM11 11h4v1h-4zM8 12h6v1h-6zM5 13h1v1h-1zM8 13h3v1h-3zM8 14h2v1h-2z"],["#79553A","M1 4h2v1h-2zM1 5h4v1h-4zM1 6h6v1h-6zM1 7h1v1h-1zM3 7h3v1h-3zM7 7h1v1h-1zM10 7h1v1h-1zM1 8h4v1h-4zM6 8h2v1h-2zM12 8h1v1h-1zM2 9h6v1h-6zM9 9h1v1h-1zM1 10h3v1h-3zM5 10h3v1h-3zM13 10h1v1h-1zM1 11h6v1h-6zM10 11h1v1h-1zM2 12h6v1h-6zM4 13h1v1h-1zM6 13h2v1h-2zM11 13h1v1h-1zM6 14h2v1h-2z"]],"Planks":[["#17191C","M6 0h4v1h-4zM4 1h2v1h-2zM10 1h2v1h-2zM2 2h2v1h-2zM12 2h2v1h-2zM0 3h2v1h-2zM14 3h2v1h-2zM0 4h1v1h-1zM3 4h2v1h-2zM11 4h2v1h-2zM15 4h1v1h-1zM0 5h1v1h-1zM5 5h2v1h-2zM9 5h2v1h-2zM15 5h1v1h-1zM0 6h1v1h-1zM7 6h2v1h-2zM15 6h1v1h-1zM0 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM15 8h1v1h-1zM0 9h1v1h-1zM15 9h1v1h-1zM0 10h1v1h-1zM15 10h1v1h-1zM0 11h1v1h-1zM15 11h1v1h-1zM0 12h2v1h-2zM14 12h2v1h-2zM2 13h2v1h-2zM12 13h2v1h-2zM4 14h2v1h-2zM10 14h2v1h-2zM6 15h4v1h-4z"],["#AA7843","M6 1h4v1h-4zM4 2h2v1h-2zM7 2h5v1h-5zM2 3h7v1h-7zM10 3h4v1h-4zM5 4h6v1h-6zM7 5h2v1h-2z"],["#5E3C1C","M6 2h1v1h-1zM9 3h1v1h-1zM13 4h2v1h-2zM11 5h4v1h-4zM9 6h6v1h-6zM2 7h1v1h-1zM6 7h1v1h-1zM8 7h2v1h-2zM11 7h4v1h-4zM5 8h1v1h-1zM8 8h4v1h-4zM13 8h2v1h-2zM1 9h1v1h-1zM8 9h1v1h-1zM10 9h5v1h-5zM4 10h1v1h-1zM8 10h5v1h-5zM14 10h1v1h-1zM7 11h1v1h-1zM8 11h2v1h-2zM11 11h4v1h-4zM8 12h6v1h-6zM5 13h1v1h-1zM8 13h3v1h-3zM8 14h2v1h-2z"],["#8A5A2B","M1 4h2v1h-2zM1 5h4v1h-4zM1 6h6v1h-6zM1 7h1v1h-1zM3 7h3v1h-3zM7 7h1v1h-1zM10 7h1v1h-1zM1 8h4v1h-4zM6 8h2v1h-2zM12 8h1v1h-1zM2 9h6v1h-6zM9 9h1v1h-1zM1 10h3v1h-3zM5 10h3v1h-3zM13 10h1v1h-1zM1 11h6v1h-6zM10 11h1v1h-1zM2 12h6v1h-6zM4 13h1v1h-1zM6 13h2v1h-2zM11 13h1v1h-1zM6 14h2v1h-2z"]],"Obsidian":[["#17191C","M6 0h4v1h-4zM4 1h2v1h-2zM10 1h2v1h-2zM2 2h2v1h-2zM12 2h2v1h-2zM0 3h2v1h-2zM14 3h2v1h-2zM0 4h1v1h-1zM3 4h2v1h-2zM11 4h2v1h-2zM15 4h1v1h-1zM0 5h1v1h-1zM5 5h2v1h-2zM9 5h2v1h-2zM15 5h1v1h-1zM0 6h1v1h-1zM7 6h2v1h-2zM15 6h1v1h-1zM0 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM15 8h1v1h-1zM0 9h1v1h-1zM15 9h1v1h-1zM0 10h1v1h-1zM15 10h1v1h-1zM0 11h1v1h-1zM15 11h1v1h-1zM0 12h2v1h-2zM14 12h2v1h-2zM2 13h2v1h-2zM12 13h2v1h-2zM4 14h2v1h-2zM10 14h2v1h-2zM6 15h4v1h-4z"],["#3E2D54","M6 1h4v1h-4zM4 2h2v1h-2zM7 2h5v1h-5zM2 3h7v1h-7zM10 3h4v1h-4zM5 4h6v1h-6zM7 5h2v1h-2zM2 7h1v1h-1zM6 7h1v1h-1zM5 8h1v1h-1zM1 9h1v1h-1zM4 10h1v1h-1zM7 11h1v1h-1zM5 13h1v1h-1z"],["#6A44A0","M6 2h1v1h-1zM9 3h1v1h-1z"],["#251B31","M1 4h2v1h-2zM1 5h4v1h-4zM1 6h6v1h-6zM1 7h1v1h-1zM3 7h3v1h-3zM7 7h1v1h-1zM10 7h1v1h-1zM1 8h4v1h-4zM6 8h2v1h-2zM12 8h1v1h-1zM2 9h6v1h-6zM9 9h1v1h-1zM1 10h3v1h-3zM5 10h3v1h-3zM13 10h1v1h-1zM1 11h6v1h-6zM10 11h1v1h-1zM2 12h6v1h-6zM4 13h1v1h-1zM6 13h2v1h-2zM11 13h1v1h-1zM6 14h2v1h-2z"],["#140E1C","M13 4h2v1h-2zM11 5h4v1h-4zM9 6h6v1h-6zM8 7h2v1h-2zM11 7h4v1h-4zM8 8h4v1h-4zM13 8h2v1h-2zM8 9h1v1h-1zM10 9h5v1h-5zM8 10h5v1h-5zM14 10h1v1h-1zM8 11h2v1h-2zM11 11h4v1h-4zM8 12h6v1h-6zM8 13h3v1h-3zM8 14h2v1h-2z"]],"DiamondOre":[["#17191C","M6 0h4v1h-4zM4 1h2v1h-2zM10 1h2v1h-2zM2 2h2v1h-2zM12 2h2v1h-2zM0 3h2v1h-2zM14 3h2v1h-2zM0 4h1v1h-1zM3 4h2v1h-2zM11 4h2v1h-2zM15 4h1v1h-1zM0 5h1v1h-1zM5 5h2v1h-2zM9 5h2v1h-2zM15 5h1v1h-1zM0 6h1v1h-1zM7 6h2v1h-2zM15 6h1v1h-1zM0 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM15 8h1v1h-1zM0 9h1v1h-1zM15 9h1v1h-1zM0 10h1v1h-1zM15 10h1v1h-1zM0 11h1v1h-1zM15 11h1v1h-1zM0 12h2v1h-2zM14 12h2v1h-2zM2 13h2v1h-2zM12 13h2v1h-2zM4 14h2v1h-2zM10 14h2v1h-2zM6 15h4v1h-4z"],["#959595","M6 1h4v1h-4zM4 2h2v1h-2zM7 2h5v1h-5zM2 3h7v1h-7zM10 3h4v1h-4zM5 4h6v1h-6zM7 5h2v1h-2z"],["#52D9D0","M6 2h1v1h-1zM9 3h1v1h-1zM2 7h1v1h-1zM6 7h1v1h-1zM5 8h1v1h-1zM1 9h1v1h-1zM4 10h1v1h-1zM7 11h1v1h-1zM5 13h1v1h-1z"],["#737373","M1 4h2v1h-2zM1 5h4v1h-4zM1 6h6v1h-6zM1 7h1v1h-1zM3 7h3v1h-3zM7 7h1v1h-1zM1 8h4v1h-4zM6 8h2v1h-2zM2 9h6v1h-6zM1 10h3v1h-3zM5 10h3v1h-3zM1 11h6v1h-6zM2 12h6v1h-6zM4 13h1v1h-1zM6 13h2v1h-2zM6 14h2v1h-2z"],["#414141","M13 4h2v1h-2zM11 5h4v1h-4zM9 6h6v1h-6zM8 7h2v1h-2zM11 7h4v1h-4zM8 8h4v1h-4zM13 8h2v1h-2zM8 9h1v1h-1zM10 9h5v1h-5zM8 10h5v1h-5zM14 10h1v1h-1zM8 11h2v1h-2zM11 11h4v1h-4zM8 12h6v1h-6zM8 13h3v1h-3zM8 14h2v1h-2z"],["#1E9B93","M10 7h1v1h-1zM12 8h1v1h-1zM9 9h1v1h-1zM13 10h1v1h-1zM10 11h1v1h-1zM11 13h1v1h-1z"]],"Tree":[["#17191C","M5 1h6v1h-6zM3 2h2v1h-2zM11 2h2v1h-2zM2 3h1v1h-1zM13 3h1v1h-1zM2 4h1v1h-1zM13 4h1v1h-1zM1 5h1v1h-1zM14 5h1v1h-1zM1 6h1v1h-1zM14 6h1v1h-1zM1 7h1v1h-1zM14 7h1v1h-1zM2 8h1v1h-1zM13 8h1v1h-1zM3 9h3v1h-3zM10 9h3v1h-3zM6 10h1v1h-1zM9 10h1v1h-1zM6 11h1v1h-1zM9 11h1v1h-1zM6 12h1v1h-1zM9 12h1v1h-1zM5 13h1v1h-1zM10 13h1v1h-1zM4 14h8v1h-8z"],["#7EBE55","M5 2h6v1h-6zM3 3h2v1h-2zM7 3h2v1h-2zM11 3h2v1h-2zM3 4h1v1h-1zM2 5h1v1h-1zM6 5h1v1h-1z"],["#5D9B3D","M5 3h2v1h-2zM9 3h2v1h-2zM4 4h8v1h-8zM3 5h3v1h-3zM7 5h5v1h-5zM2 6h9v1h-9zM2 7h8v1h-8zM4 8h5v1h-5z"],["#356B28","M12 4h1v1h-1zM12 5h2v1h-2zM11 6h3v1h-3zM10 7h4v1h-4zM3 8h1v1h-1zM9 8h4v1h-4zM6 9h4v1h-4z"],["#8A5A2B","M7 10h2v1h-2zM7 11h2v1h-2zM7 12h2v1h-2zM6 13h4v1h-4z"]],"Fire":[["#17191C","M7 0h2v1h-2zM6 1h1v1h-1zM9 1h1v1h-1zM6 2h1v1h-1zM10 2h1v1h-1zM5 3h1v1h-1zM11 3h1v1h-1zM4 4h2v1h-2zM11 4h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM12 5h1v1h-1zM2 6h1v1h-1zM13 6h1v1h-1zM2 7h1v1h-1zM13 7h1v1h-1zM2 8h1v1h-1zM13 8h1v1h-1zM2 9h1v1h-1zM13 9h1v1h-1zM2 10h1v1h-1zM13 10h1v1h-1zM2 11h1v1h-1zM13 11h1v1h-1zM2 12h1v1h-1zM12 12h1v1h-1zM3 13h1v1h-1zM11 13h1v1h-1zM4 14h1v1h-1zM10 14h1v1h-1zM5 15h5v1h-5z"],["#E8772E","M7 1h2v1h-2zM7 2h3v1h-3zM6 3h5v1h-5zM6 4h5v1h-5zM4 5h1v1h-1zM6 5h6v1h-6zM3 6h5v1h-5zM9 6h4v1h-4zM3 7h4v1h-4zM10 7h3v1h-3zM3 8h4v1h-4zM10 8h3v1h-3zM3 9h4v1h-4zM10 9h3v1h-3zM3 10h2v1h-2zM10 10h3v1h-3zM3 11h2v1h-2zM10 11h3v1h-3zM3 12h3v1h-3zM10 12h2v1h-2zM4 13h3v1h-3zM9 13h2v1h-2zM5 14h5v1h-5z"],["#FCE48C","M8 6h1v1h-1zM7 7h3v1h-3zM7 8h3v1h-3zM7 9h3v1h-3zM5 10h5v1h-5zM5 11h3v1h-3zM9 11h1v1h-1zM6 12h1v1h-1zM9 12h1v1h-1z"],["#FFFFFF","M8 11h1v1h-1zM7 12h2v1h-2zM7 13h2v1h-2z"]]};
+    function iconSVG(name, extra) {
+      const paths = ICONS[name];
+      if (!paths) return '';
+      return '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"' + (extra || '') + '>' + paths.map(([f, d]) => '<path fill="' + f + '" d="' + d + '"/>').join('') + '</svg>';
+    }
+    function paintIcons(root) { (root || document).querySelectorAll('[data-icon]').forEach((el) => { el.innerHTML = iconSVG(el.dataset.icon); }); }
+
+    const translations = {
+      en: {
+        skip: 'Skip to content',
+        'nav.lab': 'Theme lab', 'nav.gallery': 'Gallery', 'nav.components': 'Components', 'nav.install': 'Install', 'nav.faq': 'FAQ', 'nav.star': 'Star on GitHub',
+        'hero.pill': 'React 18 / 19 · TypeScript · npm @malilion/block-ui-react',
+        'hero.h1a': 'Every interaction', 'hero.h1b': 'is a block.',
+        'hero.sub': 'A React component library in the language of block-building survival games. Buttons are bevelled blocks that snap up and press down, inventories are real keyboard grids, health is drawn in hearts and the crafting table turns a grid into a result.',
+        'hero.cta': 'Quick install', 'hero.cta2': 'Open playground',
+        'hero.b1': '50+ components', 'hero.b2': '5 themes', 'hero.b3': 'WCAG 2.2 AA',
+        'hero.alt': 'Block UI playground dashboard: sidebar, player card with XP bar, world card, and grass, stone, dirt, wood, diamond, emerald, gold, redstone and obsidian buttons.',
+        'hero.cap': 'The playground: every component in one app, with a theme switcher.',
+        'lab.kicker': 'Theme lab', 'lab.h': 'One attribute. Five worlds.',
+        'lab.p': 'Every component reads <code class="font-mono text-diamond">--block-*</code> CSS variables, so a single <code class="font-mono text-diamond">data-theme</code> switches the whole UI. Pick a theme, press <kbd class="font-mono px-1 bg-slot well text-xs">1</kbd>–<kbd class="font-mono px-1 bg-slot well text-xs">9</kbd> for the hotbar, and mine some diamonds.',
+        'lab.health': 'Health 15 / 20', 'lab.hunger': 'Hunger 18 / 20', 'lab.level': 'Level 42', 'lab.hotbar': 'Hotbar',
+        'lab.quest': 'Find Diamonds', 'lab.questdesc': 'Mine 10 diamonds.', 'lab.mine': 'Mine', 'lab.reset': 'Reset', 'lab.claim': 'Claim',
+        'lab.note': 'A hand-built sketch with the library\'s real theme tokens and pixel icons. For the actual React components, open the <a class="underline decoration-dotted hover:text-white" href="https://malilion.github.io/BlockUI/playground/" target="_blank" rel="noopener">playground</a> or <a class="underline decoration-dotted hover:text-white" href="https://malilion.github.io/BlockUI/" target="_blank" rel="noopener">Storybook</a>.',
+        'feat.kicker': 'Why Block UI', 'feat.h': 'Not a SaaS dashboard with a pixel font.',
+        'f1.t': 'Signature game UI', 'f1.d': 'InventoryGrid, ItemStack, Hotbar, CraftingTable, Furnace, QuestCard, AchievementCard and PlayerHUD, ready to drop in.',
+        'f2.t': '5 themes, 1 attribute', 'f2.d': 'Grassland, Cave, Deepslate, Nether and End. Tokens ship as TypeScript objects and --block-* CSS variables; components never hard-code colors.',
+        'f3.t': 'Original pixel art', 'f3.d': '@malilion/block-ui-icons: 50+ tree-shakable 16 × 16 pixel icons, plus procedural stone, dirt and planks textures. No third-party game assets.',
+        'f4.t': 'Accessible by default', 'f4.d': 'WCAG 2.2 AA. Axe runs on every story in all five themes in CI. ARIA grid, tabs and dialog patterns, focus trapping and visible focus rings.',
+        'f5.t': 'Mechanical motion', 'f5.d': 'Snap, step and pixel: 80 / 120 / 160 ms with steps() easing. No springs, no blur, and it respects prefers-reduced-motion.',
+        'f6.t': 'English and 繁體中文', 'f6.d': 'Every built-in string comes from BlockUIProvider messages. Traditional Chinese ships as zhTWMessages; override only the strings you need.',
+        'gal.kicker': 'Gallery', 'gal.h': 'Built from blocks, screen by screen.',
+        'gal.t0': 'Inventory', 'gal.t1': 'Crafting', 'gal.t2': 'Cards', 'gal.t3': 'Feedback', 'gal.t4': 'Nether', 'gal.t5': 'End',
+        'gal.c0': 'InventoryGrid, Hotbar and a chest: keyboard-navigable slots with item stacks and a durability bar.',
+        'gal.c1': 'CraftingTable and Furnace: a 3 × 3 grid that turns into a result, and a furnace with derived state.',
+        'gal.c2': 'Quest, achievement, player, server and world cards.',
+        'gal.c3': 'Alerts, toasts, a modal and loading states.',
+        'gal.c4': 'The Nether theme: netherrack red surfaces with lava orange.',
+        'gal.c5': 'The End theme: obsidian purple surfaces with amethyst.',
+        'gal.mobile': 'Mobile: the sidebar becomes a bottom hotbar.',
+        'gal.mobilealt': 'Block UI on a phone: the sidebar turns into a hotbar at the bottom of the screen.',
+        'cmp.kicker': 'Components', 'cmp.h': 'The whole inventory.',
+        'cmp.p': 'Every component forwards its ref and accepts className and native attributes. Filter by category or search by name.',
+        'cmp.search': 'Search components', 'cmp.clear': 'Clear filters', 'cmp.empty': 'No component matches. Try another name.',
+        'cmp.all': 'All', 'cmp.count': '{n} shown',
+        'dp.kicker': 'Design principles', 'dp.h': 'Five rules every block obeys.',
+        'dp1.t': 'Block first', 'dp1.d': 'Squares, rectangles and grids. No pills, glassmorphism or floating blurred shadows; corners never exceed 6 px.',
+        'dp2.t': 'Pixel bevel', 'dp2.d': 'A 3 px outline with a light top-left and dark bottom-right bevel. Shadows are hard pixel offsets, never blurred.',
+        'dp3.t': 'Mechanical motion', 'dp3.d': '80 / 120 / 160 ms, steps() easing, small translations. No springs, bounces, large scales or blur.',
+        'dp4.t': 'Tokens only', 'dp4.d': 'Components use var(--block-*). Hard-coded colors live only in the token and theme packages.',
+        'dp5.t': 'Functional before decorative', 'dp5.d': 'Readability, contrast, keyboard navigation, screen readers and responsive layouts come first. The game feel is never an excuse to skip them.',
+        'game.kicker': 'Demo game', 'game.h': 'Play Block Miner.',
+        'game.p': 'A small mining and crafting game built only from the published npm packages, in Traditional Chinese through zhTWMessages. Dig through five layers that switch the theme, craft tools in RecipeBook, smelt ore in Furnace, trade with TradingUI and fight monsters shown in a BossBar. Progress is saved in the browser.',
+        'game.cta': 'Play in the browser', 'game.src': 'Source', 'game.alt': 'Block Miner: a mine grid, player HUD, hotbar and quest cards.',
+        'ins.kicker': 'Install', 'ins.h': 'Place your first block.',
+        'ins.p': '@malilion/block-ui-react installs the tokens, themes and icons packages for you. It supports React 18.2 and 19; React is the only peer dependency.',
+        'ins.n.pkg': 'Then import "@malilion/block-ui-react/styles.css" once and wrap your app in <BlockUIProvider>.',
+        'ins.n.font': 'Optional: the Silkscreen pixel font gives the full block look. Without it, components fall back to a monospace font.',
+        'ins.n.tokens': 'Only need the design tokens? Import the CSS variables and the TypeScript objects.',
+        'ins.n.dev': 'Work on the library itself. Requires Node.js 22.13+ and pnpm 11. The playground runs at http://localhost:5173.',
+        pk1: 'Design tokens as TypeScript and tokens.css', pk2: 'The five themes as TypeScript and themes.css', pk3: '50+ pixel-art React icons (16 / 24 / 32 px)',
+        'faq.kicker': 'FAQ', 'faq.h': 'Questions from the crafting table.',
+        q1: 'What license is Block UI under?', a1: 'Apache License 2.0. The pixel icons, textures and illustrations are original artwork, free to use along with the library.',
+        q2: 'Is it affiliated with Mojang or Microsoft?', a2: 'No. Block UI is not affiliated with Mojang or Microsoft. All artwork is original and no third-party game textures, logos or characters are bundled.',
+        q3: 'Which React versions and browsers are supported?', a3: 'React 18.2 and 19. Browsers: the last two major versions of Chrome, Edge, Firefox and Safari. It uses modern CSS such as color-mix(), :has(), clip-path, aspect-ratio and dvh.',
+        q4: 'Does it work with server-side rendering?', a4: 'Yes. Components are SSR-safe: browser APIs are only used in effects and event handlers.',
+        q5: 'Will unused components bloat my bundle?', a5: 'No. The packages are ESM built with preserveModules and are tree-shakable, with one CSS file. CI runs a tree-shake check on every push.',
+        q6: 'How do I show the UI in Traditional Chinese?', a6: 'Pass zhTWMessages to BlockUIProvider\'s messages prop. You can also pass only a few sections; they are merged onto English.',
+        q7: 'What runs in CI?', a7: 'Format, lint, typecheck, unit tests, build, tree-shake check, package install check, Storybook build, every story\'s interaction test plus an axe scan in all five themes, and Playwright E2E. Releases go to npm through trusted publishing.',
+        'cta.h': 'Start crafting your UI.', 'cta.p': 'Install one package, wrap your app in BlockUIProvider and pick a world.', 'cta.docs': 'Storybook docs',
+        'ft.p': 'Block × pixel × crafting game-style component library, built for React and TypeScript. By Malilion.',
+        'ft.credit': 'Screenshots, logo and pixel icons are from the Block UI repository (Apache-2.0). Not affiliated with Mojang or Microsoft.',
+        'ft.res': 'Resources', 'ft.repo': 'Repository', 'ft.top': 'Back to top',
+        copied: 'Copied!', copyfail: 'Copy failed — select the text instead.', saved: 'World saved.', questdone: 'Quest complete! +120 XP',
+        title: 'Block UI — Block, pixel and crafting game-style React components',
+      },
+      zh: {
+        skip: '跳到主要內容',
+        'nav.lab': '主題實驗室', 'nav.gallery': '畫面', 'nav.components': '元件', 'nav.install': '安裝', 'nav.faq': '常見問題', 'nav.star': '到 GitHub 加星',
+        'hero.pill': 'React 18 / 19 · TypeScript · npm @malilion/block-ui-react',
+        'hero.h1a': '每一個互動，', 'hero.h1b': '都是一個方塊。',
+        'hero.sub': '以方塊建造生存遊戲為視覺語言的 React 元件庫。按鈕是會在滑過時彈起、按下時下沉的斜角方塊；背包是可用鍵盤操作的真正格狀介面；生命值用愛心畫出來；合成台把格子變成成品。',
+        'hero.cta': '快速安裝', 'hero.cta2': '開啟 Playground',
+        'hero.b1': '50+ 元件', 'hero.b2': '5 套主題', 'hero.b3': 'WCAG 2.2 AA',
+        'hero.alt': 'Block UI playground 儀表板：側邊欄、含經驗條的玩家卡、世界卡，以及草地、石頭、泥土、木頭、鑽石、綠寶石、金、紅石與黑曜石按鈕。',
+        'hero.cap': 'Playground：所有元件集中在一個 app，附主題切換。',
+        'lab.kicker': '主題實驗室', 'lab.h': '一個屬性，五個世界。',
+        'lab.p': '每個元件都讀取 <code class="font-mono text-diamond">--block-*</code> CSS 變數，所以只要一個 <code class="font-mono text-diamond">data-theme</code> 就能切換整個介面。選一個主題，按 <kbd class="font-mono px-1 bg-slot well text-xs">1</kbd>–<kbd class="font-mono px-1 bg-slot well text-xs">9</kbd> 切換快捷欄，再去挖幾顆鑽石。',
+        'lab.health': '生命 15 / 20', 'lab.hunger': '飽食 18 / 20', 'lab.level': '等級 42', 'lab.hotbar': '快捷欄',
+        'lab.quest': '尋找鑽石', 'lab.questdesc': '挖到 10 顆鑽石。', 'lab.mine': '挖礦', 'lab.reset': '重設', 'lab.claim': '領取',
+        'lab.note': '這是用元件庫真實主題 token 與像素圖示手刻的示意。要看真正的 React 元件，請開啟 <a class="underline decoration-dotted hover:text-white" href="https://malilion.github.io/BlockUI/playground/" target="_blank" rel="noopener">Playground</a> 或 <a class="underline decoration-dotted hover:text-white" href="https://malilion.github.io/BlockUI/" target="_blank" rel="noopener">Storybook</a>。',
+        'feat.kicker': '為什麼選 Block UI', 'feat.h': '不是換了像素字體的 SaaS 後台。',
+        'f1.t': '招牌遊戲介面', 'f1.d': 'InventoryGrid、ItemStack、Hotbar、CraftingTable、Furnace、QuestCard、AchievementCard 與 PlayerHUD，直接放進專案就能用。',
+        'f2.t': '五套主題，一個屬性', 'f2.d': '草原、洞穴、深板岩、地獄、終界。Token 同時提供 TypeScript 物件與 --block-* CSS 變數，元件從不寫死顏色。',
+        'f3.t': '原創像素美術', 'f3.d': '@malilion/block-ui-icons：50+ 個可 tree-shake 的 16 × 16 像素圖示，加上程序產生的石頭、泥土、木板材質。不含任何第三方遊戲素材。',
+        'f4.t': '預設就無障礙', 'f4.d': '符合 WCAG 2.2 AA。CI 會在五套主題下對每個 story 跑 axe。ARIA grid、tabs、dialog 模式、焦點鎖定與清楚的焦點框。',
+        'f5.t': '機械感動態', 'f5.d': 'snap、step、pixel：80 / 120 / 160 ms，搭配 steps() 緩動。沒有彈簧、沒有模糊，並尊重 prefers-reduced-motion。',
+        'f6.t': 'English 與繁體中文', 'f6.d': '所有內建字串都來自 BlockUIProvider 的 messages。繁體中文以 zhTWMessages 提供，也可以只覆寫需要的字串。',
+        'gal.kicker': '畫面', 'gal.h': '一格一格，用方塊搭出來。',
+        'gal.t0': '背包', 'gal.t1': '合成', 'gal.t2': '卡片', 'gal.t3': '回饋', 'gal.t4': '地獄', 'gal.t5': '終界',
+        'gal.c0': 'InventoryGrid、Hotbar 與箱子：可用鍵盤移動的格子、物品堆疊與耐久度條。',
+        'gal.c1': 'CraftingTable 與 Furnace：3 × 3 格子合成出成品，熔爐狀態由屬性自動推導。',
+        'gal.c2': '任務、成就、玩家、伺服器與世界卡片。',
+        'gal.c3': '警示、Toast、對話框與載入狀態。',
+        'gal.c4': '地獄主題：地獄岩紅的表面配上熔岩橘。',
+        'gal.c5': '終界主題：黑曜石紫的表面配上紫水晶。',
+        'gal.mobile': '手機版：側邊欄變成底部快捷欄。',
+        'gal.mobilealt': '手機上的 Block UI：側邊欄變成畫面底部的快捷欄。',
+        'cmp.kicker': '元件', 'cmp.h': '整個背包都在這。',
+        'cmp.p': '每個元件都會轉發 ref，並接受 className 與原生屬性。可依分類篩選，或用名稱搜尋。',
+        'cmp.search': '搜尋元件', 'cmp.clear': '清除篩選', 'cmp.empty': '沒有符合的元件，換個名稱試試。',
+        'cmp.all': '全部', 'cmp.count': '顯示 {n} 個',
+        'dp.kicker': '設計原則', 'dp.h': '每個方塊都遵守的五條規則。',
+        'dp1.t': '方塊優先', 'dp1.d': '正方形、長方形與格線。不用膠囊形、玻璃擬態或漂浮的模糊陰影；圓角最多 6 px。',
+        'dp2.t': '像素斜角', 'dp2.d': '3 px 外框，左上亮、右下暗的斜角。陰影是硬邊像素位移，從不模糊。',
+        'dp3.t': '機械感動態', 'dp3.d': '80 / 120 / 160 ms、steps() 緩動、小幅位移。沒有彈簧、回彈、大幅縮放或模糊動畫。',
+        'dp4.t': '只用 Token', 'dp4.d': '元件只用 var(--block-*)。寫死的顏色只存在 token 與 theme 套件裡。',
+        'dp5.t': '功能先於裝飾', 'dp5.d': '可讀性、對比、鍵盤操作、螢幕閱讀器與響應式版面優先。遊戲感永遠不是省略它們的藉口。',
+        'game.kicker': '示範遊戲', 'game.h': '來玩 Block Miner。',
+        'game.p': '一款只用已發佈 npm 套件做成的小型挖礦合成遊戲，透過 zhTWMessages 全程繁體中文。往下挖過五層、每層切換主題；在 RecipeBook 合成工具、用 Furnace 冶煉礦石、透過 TradingUI 交易，並在 BossBar 下與怪物戰鬥。進度存在瀏覽器裡。',
+        'game.cta': '在瀏覽器裡玩', 'game.src': '原始碼', 'game.alt': 'Block Miner：礦坑格子、玩家 HUD、快捷欄與任務卡。',
+        'ins.kicker': '安裝', 'ins.h': '放下你的第一個方塊。',
+        'ins.p': '@malilion/block-ui-react 會自動安裝 tokens、themes 與 icons 套件。支援 React 18.2 與 19，React 是唯一的 peer dependency。',
+        'ins.n.pkg': '接著匯入一次 "@malilion/block-ui-react/styles.css"，再用 <BlockUIProvider> 包住你的 app。',
+        'ins.n.font': '選用：Silkscreen 像素字體能呈現完整的方塊風格。沒有它時，元件會退回等寬字體。',
+        'ins.n.tokens': '只需要設計 token？匯入 CSS 變數與 TypeScript 物件即可。',
+        'ins.n.dev': '開發元件庫本身。需要 Node.js 22.13+ 與 pnpm 11。Playground 會在 http://localhost:5173 執行。',
+        pk1: '設計 token：TypeScript 與 tokens.css', pk2: '五套主題：TypeScript 與 themes.css', pk3: '50+ 個像素風 React 圖示（16 / 24 / 32 px）',
+        'faq.kicker': '常見問題', 'faq.h': '合成台旁的常見問題。',
+        q1: 'Block UI 採用什麼授權？', a1: 'Apache License 2.0。像素圖示、材質與插圖都是原創作品，可隨元件庫一起自由使用。',
+        q2: '它和 Mojang 或 Microsoft 有關係嗎？', a2: '沒有。Block UI 與 Mojang、Microsoft 無任何關聯。所有美術都是原創，不含第三方遊戲的材質、標誌或角色。',
+        q3: '支援哪些 React 版本與瀏覽器？', a3: 'React 18.2 與 19。瀏覽器支援 Chrome、Edge、Firefox、Safari 的最近兩個主要版本，並使用 color-mix()、:has()、clip-path、aspect-ratio、dvh 等現代 CSS。',
+        q4: '可以用在伺服器端渲染嗎？', a4: '可以。元件對 SSR 安全：瀏覽器 API 只在 effect 與事件處理器裡使用。',
+        q5: '沒用到的元件會讓 bundle 變大嗎？', a5: '不會。套件以 ESM 與 preserveModules 建置，可 tree-shake，只有一個 CSS 檔。CI 在每次 push 都會跑 tree-shake 檢查。',
+        q6: '怎麼讓介面顯示繁體中文？', a6: '把 zhTWMessages 傳給 BlockUIProvider 的 messages。也可以只傳部分區段，它們會合併到英文上。',
+        q7: 'CI 會跑哪些檢查？', a7: '格式、lint、型別檢查、單元測試、建置、tree-shake 檢查、套件安裝檢查、Storybook 建置、每個 story 的互動測試加上五套主題的 axe 掃描，以及 Playwright E2E。發佈透過 trusted publishing 上傳到 npm。',
+        'cta.h': '開始合成你的介面。', 'cta.p': '裝一個套件，用 BlockUIProvider 包住 app，再選一個世界。', 'cta.docs': 'Storybook 文件',
+        'ft.p': '方塊 × 像素 × 合成遊戲風格的元件庫，為 React 與 TypeScript 打造。由 Malilion 製作。',
+        'ft.credit': '截圖、標誌與像素圖示取自 Block UI 倉庫（Apache-2.0）。與 Mojang、Microsoft 無關。',
+        'ft.res': '資源', 'ft.repo': '倉庫', 'ft.top': '回到頂端',
+        copied: '已複製！', copyfail: '複製失敗，請手動選取文字。', saved: '世界已儲存。', questdone: '任務完成！+120 XP',
+        title: 'Block UI — 方塊、像素與合成遊戲風格的 React 元件庫',
+      },
+    };
+
+    let lang = document.documentElement.dataset.lang === 'zh' ? 'zh' : 'en';
+    const t = (k) => (translations[lang] && translations[lang][k]) ?? translations.en[k] ?? k;
+
+    // ── Toast ──
+    const toastEl = document.getElementById('toast');
+    let toastTimer;
+    function toast(msg) {
+      document.getElementById('toast-text').textContent = msg;
+      toastEl.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.add('translate-y-24', 'opacity-0'), 1800);
+    }
+    async function copyText(text) {
+      try { await navigator.clipboard.writeText(text); toast(t('copied')); }
+      catch (e) { toast(t('copyfail')); }
+    }
+    document.querySelectorAll('.copy').forEach((b) => b.addEventListener('click', () => {
+      const text = b.dataset.copy || document.getElementById(b.dataset.copyFrom).textContent;
+      copyText(text);
+    }));
+
+    // ── Theme lab ──
+    const THEMES = {
+      grassland: { en: 'Stone gray · Grass green · Default, daylight survival', zh: '石灰色 · 草綠 · 預設，白天的生存模式' },
+      cave: { en: 'Dark stone · Torch gold · Underground', zh: '暗石 · 火把金 · 地底' },
+      deepslate: { en: 'Deepslate black · Diamond cyan · Deep and cool', zh: '深板岩黑 · 鑽石青 · 深邃冷調' },
+      nether: { en: 'Netherrack red · Lava orange · Hot', zh: '地獄岩紅 · 熔岩橘 · 炙熱' },
+      end: { en: 'Obsidian purple · Amethyst · Otherworldly', zh: '黑曜石紫 · 紫水晶 · 異世界' },
+    };
+    const lab = document.querySelector('.lab');
+    let theme = 'grassland';
+    function setTheme(name) {
+      theme = name;
+      lab.dataset.theme = name;
+      document.getElementById('theme-name').textContent = name;
+      document.getElementById('theme-feel').textContent = THEMES[name][lang];
+      document.querySelectorAll('[data-theme-pick]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.themePick === name)));
+    }
+    setupTabs('#theme-tabs', (b) => setTheme(b.dataset.themePick));
+
+    function drawPoints(el, icon, value) {
+      let html = '';
+      for (let i = 0; i < 10; i++) {
+        const filled = value - i * 2;
+        const style = filled >= 2 ? '' : filled === 1 ? ' style="clip-path: inset(0 50% 0 0)"' : ' style="opacity:.22; filter:grayscale(1)"';
+        html += '<span class="pix relative w-5 h-5 sm:w-6 sm:h-6">' + (filled === 1 ? '<span class="absolute inset-0" style="opacity:.22;filter:grayscale(1)">' + iconSVG(icon) + '</span>' : '') + '<span class="absolute inset-0"' + style + '>' + iconSVG(icon) + '</span></span>';
+      }
+      el.innerHTML = html;
+    }
+    drawPoints(document.getElementById('hearts'), 'Heart', 15);
+    drawPoints(document.getElementById('hunger'), 'Food', 18);
+
+    const HOTBAR = [
+      { icon: 'DiamondSword', en: 'Diamond Sword', zh: '鑽石劍' },
+      { icon: 'Pickaxe', en: 'Pickaxe', zh: '鎬' },
+      { icon: 'Axe', en: 'Axe', zh: '斧頭' },
+      { icon: 'Torch', en: 'Torch', zh: '火把', amt: 17 },
+      { icon: 'Apple', en: 'Apple', zh: '蘋果', amt: 8 },
+      { icon: 'Bread', en: 'Bread', zh: '麵包', amt: 12 },
+      { icon: 'Planks', en: 'Planks', zh: '木板', amt: 64 },
+      { icon: 'Potion', en: 'Potion', zh: '藥水', amt: 3 },
+      { icon: 'Diamond', en: 'Diamond', zh: '鑽石', amt: 7, id: 'dia' },
+    ];
+    const hotbar = document.getElementById('hotbar');
+    let sel = 0;
+    hotbar.innerHTML = '<div role="row" class="contents">' + HOTBAR.map((it, i) =>
+      '<button type="button" role="gridcell" class="slot" data-i="' + i + '" tabindex="' + (i === 0 ? 0 : -1) + '" aria-selected="' + (i === 0) + '">' +
+      '<span class="key">' + (i + 1) + '</span><span class="pix block w-[70%] h-[70%]">' + iconSVG(it.icon) + '</span>' +
+      (it.amt ? '<span class="amt"' + (it.id ? ' id="' + it.id + '"' : '') + '>' + it.amt + '</span>' : '') + '</button>').join('') + '</div>';
+    const slots = [...hotbar.querySelectorAll('.slot')];
+    function selectSlot(i, focus) {
+      sel = (i + 9) % 9;
+      slots.forEach((s, j) => { s.setAttribute('aria-selected', String(j === sel)); s.tabIndex = j === sel ? 0 : -1; s.setAttribute('aria-label', HOTBAR[j][lang]); });
+      document.getElementById('hotbar-name').textContent = HOTBAR[sel][lang];
+      if (focus) slots[sel].focus();
+    }
+    slots.forEach((s, i) => s.addEventListener('click', () => selectSlot(i)));
+    hotbar.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); selectSlot(sel + 1, true); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); selectSlot(sel - 1, true); }
+      if (e.key === 'Home') { e.preventDefault(); selectSlot(0, true); }
+      if (e.key === 'End') { e.preventDefault(); selectSlot(8, true); }
+    });
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || e.target.isContentEditable || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (/^[1-9]$/.test(e.key)) {
+        const r = lab.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < innerHeight) selectSlot(Number(e.key) - 1);
+      }
+    });
+
+    let quest = 7, diamonds = 7;
+    const mineBtn = document.getElementById('mine-btn');
+    function renderQuest() {
+      document.getElementById('quest-count').textContent = quest + ' / 10';
+      document.getElementById('quest-bar').style.width = (quest * 10) + '%';
+      document.getElementById('dia').textContent = diamonds;
+      mineBtn.querySelector('[data-i18n]').textContent = quest >= 10 ? t('lab.claim') : t('lab.mine');
+    }
+    mineBtn.addEventListener('click', () => {
+      if (quest < 10) { quest++; diamonds++; selectSlot(8); renderQuest(); if (quest === 10) toast(t('questdone')); }
+      else { const xp = document.getElementById('xp-bar'); xp.style.width = '68.5%'; document.getElementById('xp-label').textContent = '1,370 / 2,000 XP'; toast(t('saved')); }
+    });
+    document.getElementById('reset-btn').addEventListener('click', () => { quest = 7; diamonds = 7; document.getElementById('xp-bar').style.width = '62.5%'; document.getElementById('xp-label').textContent = '1,250 / 2,000 XP'; renderQuest(); });
+    document.getElementById('mat-buttons').addEventListener('click', (e) => { const b = e.target.closest('[data-mat]'); if (b) toast('variant="' + b.dataset.mat + '"'); });
+
+    // ── Generic tabs (roving focus, arrow keys) ──
+    function setupTabs(sel, onPick) {
+      const list = document.querySelector(sel);
+      list.addEventListener('click', (e) => { const b = e.target.closest('[role="tab"]'); if (b) onPick(b); });
+      list.addEventListener('keydown', (e) => {
+        const tabs = [...list.querySelectorAll('[role="tab"]')];
+        const i = tabs.indexOf(document.activeElement);
+        if (i < 0) return;
+        let n = null;
+        if (e.key === 'ArrowRight') n = (i + 1) % tabs.length;
+        if (e.key === 'ArrowLeft') n = (i - 1 + tabs.length) % tabs.length;
+        if (e.key === 'Home') n = 0;
+        if (e.key === 'End') n = tabs.length - 1;
+        if (n !== null) { e.preventDefault(); tabs[n].focus(); onPick(tabs[n]); }
+      });
+    }
+
+    // ── Gallery ──
+    const SHOTS = [
+      { src: './assets/inventory.webp', alt: { en: 'Inventory screen with storage grid, hotbar, durability bar and a chest.', zh: '背包畫面：儲物格、快捷欄、耐久度條與箱子。' } },
+      { src: './assets/crafting.webp', alt: { en: 'Crafting table with a 3 × 3 grid and result slot, next to a furnace.', zh: '合成台的 3 × 3 格子與成品格，旁邊是熔爐。' } },
+      { src: './assets/cards.webp', alt: { en: 'Quest, achievement, player, server and world cards.', zh: '任務、成就、玩家、伺服器與世界卡片。' } },
+      { src: './assets/feedback.webp', alt: { en: 'Alerts, toasts, a modal and loading indicators.', zh: '警示、Toast、對話框與載入指示。' } },
+      { src: './assets/theme-nether.webp', alt: { en: 'The playground in the Nether theme.', zh: '地獄主題下的 playground。' } },
+      { src: './assets/theme-end.webp', alt: { en: 'The playground in the End theme.', zh: '終界主題下的 playground。' } },
+    ];
+    let shot = 0;
+    function setShot(i) {
+      shot = i;
+      const img = document.getElementById('shot-img');
+      img.src = SHOTS[i].src; img.alt = SHOTS[i].alt[lang];
+      document.getElementById('shot-cap').textContent = t('gal.c' + i);
+      document.querySelectorAll('[data-shot]').forEach((b) => b.setAttribute('aria-selected', String(Number(b.dataset.shot) === i)));
+    }
+    setupTabs('#gal-tabs', (b) => setShot(Number(b.dataset.shot)));
+    // Preload the other screenshots after load so tab switches are instant.
+    addEventListener('load', () => SHOTS.forEach((s) => { const im = new Image(); im.src = s.src; }));
+
+    // ── Components catalogue (from README "Components" table) ──
+    const CATALOG = {
+      Actions: 'BlockButton IconButton BlockMenu ContextMenu',
+      Forms: 'BlockInput BlockTextarea BlockSelect BlockCheckbox BlockRadioGroup BlockRadio BlockToggle BlockSlider NumberInput',
+      Inventory: 'Inventory InventorySection InventoryGrid InventorySlot ItemStack ItemTooltip DurabilityBar Hotbar',
+      Crafting: 'CraftingTable CraftingGrid CraftingSlot CraftingResult Furnace EnchantingTable BrewingStand Anvil TradingUI RecipeBook',
+      HUD: 'HealthBar ArmorBar HungerBar XPBar PlayerHUD BossBar Scoreboard CoordinatesHUD BiomeIndicator DayNightIndicator WeatherIndicator MiniMap',
+      Cards: 'BlockCard QuestCard AchievementCard PlayerCard ServerCard WorldCard ServerBrowser WorldBrowser',
+      Display: 'BlockTable SkillTree Avatar Popover Kbd',
+      Feedback: 'BlockAlert toast() BlockToaster BlockModal ConfirmDialog BlockProgress BlockLoading BlockBadge BlockTooltip Drawer EmptyState Skeleton',
+      Navigation: 'BlockSidebar SidebarItem BlockTabs Breadcrumb HotbarNavigation BlockPagination BlockStepper',
+      Layout: 'BlockUIProvider BlockPanel BlockStack BlockDivider Accordion BlockGrid BlockContainer',
+      Social: 'ChatWindow CommandConsole',
+      Hooks: 'useControllableState useFocusTrap useDigitHotkeys useMediaQuery useToasts useBlockUI',
+    };
+    const CAT_ZH = { Actions: '動作', Forms: '表單', Inventory: '背包', Crafting: '合成', HUD: 'HUD', Cards: '卡片', Display: '展示', Feedback: '回饋', Navigation: '導覽', Layout: '版面', Social: '社交', Hooks: 'Hooks' };
+    const CAT_ICON = { Actions: 'Pickaxe', Forms: 'Book', Inventory: 'Chest', Crafting: 'Crafting', HUD: 'Heart', Cards: 'Quest', Display: 'Compass', Feedback: 'Torch', Navigation: 'World', Layout: 'Planks', Social: 'Player', Hooks: 'Redstone' };
+    const ITEMS = Object.entries(CATALOG).flatMap(([cat, s]) => s.split(' ').map((name) => ({ cat, name })));
+    let cat = 'all', query = '';
+    const chips = document.getElementById('cat-chips');
+    function renderChips() {
+      chips.innerHTML = ['all', ...Object.keys(CATALOG)].map((c) =>
+        '<button type="button" class="chip btn btn-sm m-stone" data-cat="' + c + '" aria-pressed="' + (c === cat) + '">' + (c === 'all' ? t('cmp.all') : (lang === 'zh' ? CAT_ZH[c] : c)) + '</button>').join('');
+    }
+    function renderList() {
+      const q = query.trim().toLowerCase();
+      const list = ITEMS.filter((it) => (cat === 'all' || it.cat === cat) && (!q || it.name.toLowerCase().includes(q)));
+      document.getElementById('cmp-list').innerHTML = list.map((it) =>
+        '<li class="inline-flex items-center gap-2 pl-1.5 pr-3 py-1.5 bg-[#34373c] bevel-flat font-mono text-[13px]"><span class="pix w-5 h-5">' + iconSVG(CAT_ICON[it.cat]) + '</span>' + it.name + '</li>').join('');
+      document.getElementById('cmp-empty').classList.toggle('hidden', list.length > 0);
+      document.getElementById('cmp-count').textContent = t('cmp.count').replace('{n}', list.length);
+      document.getElementById('cmp-clear').disabled = cat === 'all' && !q;
+    }
+    chips.addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return; cat = b.dataset.cat; renderChips(); renderList(); });
+    document.getElementById('cmp-search').addEventListener('input', (e) => { query = e.target.value; renderList(); });
+    document.getElementById('cmp-clear').addEventListener('click', () => { cat = 'all'; query = ''; document.getElementById('cmp-search').value = ''; renderChips(); renderList(); });
+
+    // ── Install tabs (commands quoted from README) ──
+    const INSTALL = [
+      { id: 'pnpm', label: 'pnpm', cmd: 'pnpm add @malilion/block-ui-react', note: 'ins.n.pkg' },
+      { id: 'npm', label: 'npm', cmd: 'npm install @malilion/block-ui-react', note: 'ins.n.pkg' },
+      { id: 'yarn', label: 'yarn', cmd: 'yarn add @malilion/block-ui-react', note: 'ins.n.pkg' },
+      { id: 'font', label: 'Font', cmd: 'pnpm add @fontsource/silkscreen', note: 'ins.n.font' },
+      { id: 'tokens', label: 'Tokens', cmd: 'import "@malilion/block-ui-tokens/tokens.css";\nimport { colors, spacing, motion } from "@malilion/block-ui-tokens";', note: 'ins.n.tokens' },
+      { id: 'dev', label: 'Clone', cmd: 'git clone https://github.com/malilion/BlockUI.git\ncd BlockUI\npnpm install\npnpm dev', note: 'ins.n.dev' },
+    ];
+    let ins = 0;
+    const insTabs = document.getElementById('ins-tabs');
+    insTabs.innerHTML = INSTALL.map((x, i) => '<button role="tab" type="button" class="tab btn btn-sm m-stone" data-ins="' + i + '" aria-selected="' + (i === 0) + '">' + x.label + '</button>').join('');
+    function setIns(i) {
+      ins = i;
+      document.getElementById('ins-cmd').textContent = INSTALL[i].cmd;
+      document.getElementById('ins-note').textContent = t(INSTALL[i].note);
+      insTabs.querySelectorAll('[data-ins]').forEach((b) => b.setAttribute('aria-selected', String(Number(b.dataset.ins) === i)));
+    }
+    setupTabs('#ins-tabs', (b) => setIns(Number(b.dataset.ins)));
+    document.getElementById('ins-copy').addEventListener('click', () => copyText(INSTALL[ins].cmd));
+
+    // ── i18n ──
+    function applyLang(next) {
+      lang = next;
+      document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+      document.documentElement.dataset.lang = lang;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+      document.querySelectorAll('[data-i18n-html]').forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
+      document.querySelectorAll('[data-i18n-alt]').forEach((el) => { el.alt = t(el.dataset.i18nAlt); });
+      document.title = t('title');
+      document.getElementById('lang-label').textContent = lang === 'zh' ? 'English' : '繁體中文';
+      try { localStorage.setItem('blockui-landing-lang', lang); } catch (e) {}
+      setTheme(theme); selectSlot(sel); setShot(shot); renderChips(); renderList(); setIns(ins); renderQuest();
+    }
+    document.getElementById('lang-toggle').addEventListener('click', () => applyLang(lang === 'zh' ? 'en' : 'zh'));
+
+    // ── Mobile menu ──
+    const menuBtn = document.getElementById('menu-btn'), menu = document.getElementById('mobile-menu');
+    menuBtn.addEventListener('click', () => { const open = menu.classList.toggle('hidden') === false; menuBtn.setAttribute('aria-expanded', String(open)); });
+    menu.addEventListener('click', (e) => { if (e.target.closest('a')) { menu.classList.add('hidden'); menuBtn.setAttribute('aria-expanded', 'false'); } });
+
+    // ── Reveal on scroll ──
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+    paintIcons();
+    applyLang(lang);
+    lucide.createIcons();
+  </script>
+</body>
+</html>

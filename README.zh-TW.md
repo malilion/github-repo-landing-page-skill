@@ -29,10 +29,10 @@
 <br>
 
 <p align="center">
-  <img src="assets/demo.gif" alt="示範:Grok CLI 搭配本 skill 為 JetBrains/thinkrail 產生的登陸頁" width="880">
+  <img src="assets/demo.gif" alt="示範:Claude Code 搭配本 skill 為 malilion/BlockUI 產生的 Block UI 登陸頁:語言切換、主題實驗室、畫面、元件篩選與安裝分頁" width="880">
 </p>
 
-<p align="center"><sub>由 Grok CLI 搭配本 skill 為 <a href="https://github.com/JetBrains/thinkrail">JetBrains/thinkrail</a>(Apache-2.0)產生:首屏、捲動瀏覽數個區塊,以及 繁體中文 / English 切換。</sub></p>
+<p align="center"><sub>由 Claude Code 搭配本 skill 為 <a href="https://github.com/malilion/BlockUI">malilion/BlockUI</a>(Apache-2.0)產生:繁體中文 / English 切換、可互動的主題實驗室、畫面分頁、元件篩選與安裝分頁。<a href="https://malilion.github.io/github-repo-landing-page-skill/demo/blockui/">開啟頁面</a>。</sub></p>
 
 <br>
 
@@ -116,6 +116,13 @@
       <b><a href="https://malilion.github.io/github-repo-landing-page-skill/demo/agenui/">AGenUI</a></b><br>
       <sub><a href="https://github.com/AGenUI/AGenUI">AGenUI/AGenUI</a> · Apache-2.0 · Grok CLI</sub>
     </td>
+    <td width="33%" valign="top">
+      <a href="https://malilion.github.io/github-repo-landing-page-skill/demo/blockui/"><img src="portal/blockui.webp" alt="Block UI 登陸頁"></a><br>
+      <b><a href="https://malilion.github.io/github-repo-landing-page-skill/demo/blockui/">Block UI</a></b><br>
+      <sub><a href="https://github.com/malilion/BlockUI">malilion/BlockUI</a> · Apache-2.0 · Claude Code</sub>
+    </td>
+  </tr>
+  <tr>
     <td width="33%" valign="middle" align="center">
       <h3>➕ 下一個換你</h3>
       <sub>用這個 skill 做出頁面了嗎?<br><a href="#加入你的示範">加入作品牆</a></sub>
@@ -212,7 +219,7 @@ grok --prompt-file prompt.md --cwd <repo> --trust --permission-mode dontAsk \
 | `README.md` | 英文說明 |
 | `README.zh-TW.md` | 繁體中文說明 |
 | `assets/icon.svg` | 專案圖示 |
-| `assets/demo.gif` | 上方的示範動畫 |
+| `assets/demo.gif` | 上方的示範動畫(Block UI 示範頁) |
 | `index.html` | 示範入口頁(所有示範頁的集中列表),作為 GitHub Pages 首頁 |
 | `portal/*.webp` | 入口頁與本 README 使用的縮圖 |
 | `portal/template.html` | 入口頁的 HTML 範本 |
@@ -223,6 +230,7 @@ grok --prompt-file prompt.md --cwd <repo> --trust --permission-mode dontAsk \
 | `demo/magicui/index.html` | magicuidesign/magicui 的示範頁 |
 | `demo/magicui-v2/` | magicuidesign/magicui 的對照示範(本 skill + ai-design-skills),含自架 `assets/` 與記錄假設與衝突取捨的 `NOTES.md` |
 | `demo/agenui/index.html` | AGenUI/AGenUI 的示範頁 |
+| `demo/blockui/` | malilion/BlockUI 的示範頁,含自架 `assets/` 與可互動的主題實驗室 |
 
 </details>
 
